@@ -94,6 +94,16 @@
     });
     return rows;
   }
+  // Rows rise 16px and fade in, `step` ms apart (up to 8); closing fades them out together.
+  // Shared by the Reveal and the mobile drawer.
+  function staggerIn(rows, open, dur, ease, step) {
+    var hidden = { opacity: 0, transform: "translateY(16px)" }, shown = { opacity: 1, transform: "none" };
+    return Array.prototype.map.call(rows, function (r, i) {
+      return r.animate(open ? [hidden, shown] : [shown, hidden], {
+        duration: dur, easing: ease, fill: "both", delay: open ? Math.min(i, 8) * step : 0
+      });
+    });
+  }
   // What the reader asked for, even mid-animation (so a quick second click reverses it).
   function isShown(d) { return d._njWant !== undefined ? d._njWant : d.open; }
   function stopReveal(d) {
@@ -127,12 +137,7 @@
     var anims = [body.animate(
       [{ gridTemplateRows: from + "fr", opacity: from }, { gridTemplateRows: to + "fr", opacity: to }],
       { duration: dur * Math.max(Math.abs(to - from), 0.35), easing: ease, fill: "both" })];
-    var hidden = { opacity: 0, transform: "translateY(16px)" }, shown = { opacity: 1, transform: "none" };
-    staggerRows(d).forEach(function (r, i) {
-      anims.push(r.animate(open ? [hidden, shown] : [shown, hidden], {
-        duration: dur, easing: ease, fill: "both", delay: open ? Math.min(i, 8) * step : 0
-      }));
-    });
+    Array.prototype.push.apply(anims, staggerIn(staggerRows(d), open, dur, ease, step));
     d._njAnims = anims;
     Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
       if (d._njAnims !== anims) return;              // a newer open/close took over
@@ -340,12 +345,32 @@
   var menuBtn = document.querySelector("[data-nj-menu]");
   var scrim = document.querySelector("[data-nj-scrim]");
   var mqDrawer = window.matchMedia("(max-width: 959px)");
+  // Without JS the scrim stays hidden; with JS, CSS fades it (.is-open) on the Reveal timing.
+  if (scrim) scrim.hidden = false;
+  var drawerAnims = null;
   function openDrawer(open) {
     if (!sidebar || !mqDrawer.matches) return;
+    var was = sidebar.classList.contains("is-open");
     sidebar.classList.toggle("is-open", open);
-    if (scrim) scrim.hidden = !open;
+    if (scrim) scrim.classList.toggle("is-open", open);
     if (menuBtn) menuBtn.setAttribute("aria-expanded", String(open));
-    if (open) { var f = sidebar.querySelector("input, a"); if (f) f.focus(); }
+    // The drawer slides in on the Reveal timing (CSS); its rows stagger in like a dropdown's.
+    (drawerAnims || []).forEach(function (a) { a.cancel(); });
+    drawerAnims = null;
+    var dur = cssMs("--nj-reveal-dur");
+    if (open && !was && dur && sidebar.animate) {
+      var rows = [];   // the sidebar's blocks, with the nav split into its groups
+      Array.prototype.forEach.call(sidebar.children, function (c) {
+        if (c.classList.contains("nj-nav")) Array.prototype.push.apply(rows, c.children); else rows.push(c);
+      });
+      var anims = drawerAnims = staggerIn(rows, true, dur, cssVal("--nj-reveal-ease") || "ease", cssMs("--nj-reveal-step"));
+      Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
+        if (drawerAnims !== anims) return;
+        anims.forEach(function (a) { a.cancel(); });   // drop the fill so rows keep their own styles
+        drawerAnims = null;
+      }, function () {});
+    }
+    if (open) { var f = sidebar.querySelector("input, a"); if (f) f.focus({ preventScroll: true }); }
   }
   if (menuBtn) menuBtn.addEventListener("click", function () { openDrawer(!sidebar.classList.contains("is-open")); });
   if (scrim) scrim.addEventListener("click", function () { openDrawer(false); if (menuBtn) menuBtn.focus(); });

@@ -295,12 +295,17 @@ a:hover { text-decoration-thickness: 2px; }
 .nj-themeswitch[data-pos="dark"] .nj-themeswitch__glyph .is-sun { opacity: 0; transform: rotate(calc(var(--p) * 90deg)) scale(.5); }
 .nj-themeswitch[data-pos="dark"] .nj-themeswitch__glyph .is-moon { opacity: 1; transform: rotate(calc((var(--p) - 1) * 90deg)) scale(1); }
 
-/* ---------- PageBar (not sticky): spans the whole main column, toggle in the top-right corner;
-              on mobile it also holds the menu button and the logo ---------- */
+/* ---------- PageBar: spans the whole main column, toggle in the top-right corner.
+              Desktop: sticky inside .nj-main, transparent, so only the toggle floats over the text
+              (the empty bar lets clicks through). Mobile: a full-bleed sticky bar that also holds
+              the menu button and the logo ---------- */
 .nj-pagebar {
+  position: sticky; top: 14px; z-index: 20;
   display: flex; align-items: center; justify-content: flex-end; gap: var(--nj-s-3);
   margin-bottom: 30px;
+  pointer-events: none;
 }
+.nj-pagebar > * { pointer-events: auto; }
 .nj-pagebar .nj-pagebar__menu, .nj-pagebar .nj-pagebar__logo { display: none; }
 .nj-pagebar__spacer { flex: 1; }
 
@@ -663,7 +668,7 @@ details.is-revealing > .nj-reveal > .nj-reveal__inner { overflow: hidden; }
 
 /* ---------- Responsive: below 960px the window goes full-bleed, sidebar becomes a drawer ---------- */
 @media (max-width: 959px) {
-  :root { --nj-glass-blur: 16px; }   /* a quarter of the blur work per frame on phones; over the faint photo it looks the same */
+  :root { --nj-glass-blur: 16px; --nj-pagebar-h: 60px; }   /* pagebar-h: the sticky bar, cleared by scroll-padding. glass-blur: a quarter of the blur work per frame on phones; over the faint photo it looks the same */
   .nj-frame { padding: 0; }
   .nj-window {
     display: block; height: auto; min-height: 100dvh;
@@ -676,12 +681,20 @@ details.is-revealing > .nj-reveal > .nj-reveal__inner { overflow: hidden; }
   }
   .nj-window::after, .nj-backdrop { position: fixed; }
   .nj-main { overflow: visible; padding: var(--nj-s-3) var(--nj-s-2) var(--nj-s-7); }
-  html { scroll-padding-top: var(--nj-s-4); }
+  html { scroll-padding-top: calc(var(--nj-pagebar-h) + var(--nj-s-4)); }
   .nj-content { padding: 0 var(--nj-s-3); }
   .nj-pagebar .nj-pagebar__menu, .nj-pagebar .nj-pagebar__logo { display: inline-flex; }
   .nj-pagebar__logo > img { width: 88px; }
   .nj-pagebar__logo .nj-appicon { width: 34px; height: 34px; }
-  .nj-pagebar { margin-bottom: var(--nj-s-5); }
+  .nj-pagebar {
+    top: 0; min-height: var(--nj-pagebar-h);
+    margin: calc(-1 * var(--nj-s-3)) calc(-1 * var(--nj-s-2)) var(--nj-s-5);   /* cancel .nj-main's padding: full-bleed */
+    padding: var(--nj-s-2) calc(var(--nj-s-2) + var(--nj-s-3));
+    background: color-mix(in srgb, var(--nj-glass-solid) 86%, transparent);
+    -webkit-backdrop-filter: blur(var(--nj-glass-blur)); backdrop-filter: blur(var(--nj-glass-blur));
+    border-bottom: 1px solid var(--nj-divider);
+    pointer-events: auto;
+  }
   .nj-journey { grid-template-columns: 1fr 1fr; }
   .nj-latest { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--nj-s-3); }
   .nj-latest time { grid-column: 1 / -1; }
@@ -689,13 +702,22 @@ details.is-revealing > .nj-reveal > .nj-reveal__inner { overflow: hidden; }
     position: fixed; z-index: 40; top: 0; bottom: 0; left: 0;
     width: min(320px, 86vw); margin: 0; border-radius: 0 var(--nj-r-panel) var(--nj-r-panel) 0;
     background: var(--nj-glass-solid);
-    transform: translateX(-105%); visibility: hidden;
+    transform: translateX(-105%); opacity: 0; visibility: hidden;
     -webkit-backdrop-filter: none; backdrop-filter: none;   /* the fill is solid here: skip the blur, so dropdowns in the drawer animate smoothly on phones */
-    transition: transform var(--nj-dur) var(--nj-ease), visibility 0s linear var(--nj-dur);
+    /* Opens and closes on the Reveal timing; js/ui.js staggers its rows in on open */
+    transition: transform var(--nj-reveal-dur) var(--nj-reveal-ease), opacity var(--nj-reveal-dur) var(--nj-reveal-ease),
+                visibility 0s linear var(--nj-reveal-dur);
   }
-  .nj-sidebar.is-open { transform: none; visibility: visible; transition: transform var(--nj-dur) var(--nj-ease); }
-  .nj-scrim { position: fixed; inset: 0; z-index: 30; background: var(--nj-scrim); }
-  .nj-scrim[hidden] { display: none; }
+  .nj-sidebar.is-open {
+    transform: none; opacity: 1; visibility: visible;
+    transition: transform var(--nj-reveal-dur) var(--nj-reveal-ease), opacity var(--nj-reveal-dur) var(--nj-reveal-ease);
+  }
+  .nj-scrim {
+    position: fixed; inset: 0; z-index: 30; background: var(--nj-scrim);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity var(--nj-reveal-dur) var(--nj-reveal-ease), visibility 0s linear var(--nj-reveal-dur);
+  }
+  .nj-scrim.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--nj-reveal-dur) var(--nj-reveal-ease); }
   .nj-cards { grid-template-columns: 1fr; }
   .nj-cl summary { grid-template-columns: minmax(0, 1fr) 20px; gap: 2px var(--nj-s-3); }
   .nj-cl summary time { grid-column: 1 / -1; }

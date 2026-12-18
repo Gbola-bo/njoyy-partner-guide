@@ -6,7 +6,8 @@
     node tools/build.mjs /tmp/live.html index.html
 
 `shell.html` is the page frame: the sidebar (AppIcon + logo), the icon sprite, and the PageBar. The PageBar spans the whole
-main column, so the ThemeToggle sits in the window's top-right corner, and it is not sticky. Icons are Solar, Linear style
+main column, so the ThemeToggle sits in the window's top-right corner. It is sticky: on desktop the bar is
+transparent and only the toggle stays pinned in the corner; below 960px it is a full-bleed bar (logo, toggle, menu) pinned to the top. Icons are Solar, Linear style
 only: copy a new one from `Branding/Solar-Linear-Icons-SVG/<name>-linear.svg` into the sprite as a `<symbol id="i-…">`,
 in both `shell.html` and `components.html`. The favicon is `assets/logo/njoyy-appicon.svg` (the white app icon).
 `build.mjs` maps the source markup onto the
