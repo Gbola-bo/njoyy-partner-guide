@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner integration guide - DDEX Ingestion (API v2)</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/logo/njoyy-appicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo/njoyy-appicon.png">
+<link rel="preload" href="assets/fonts/11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/3.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  (function () { var t; try { t = localStorage.getItem("nj-theme"); } catch (e) {}
+    var q = location.search.match(/[?&]theme=(light|dark)/); if (q) t = q[1];
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    document.documentElement.classList.add("js"); })();
+</script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><!-- Solar magnifer-linear --><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"/><path stroke-linecap="round" d="M18.5 18.5L22 22"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><!-- Solar copy-linear --><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11c0-2.828 0-4.243.879-5.121C7.757 5 9.172 5 12 5h3c2.828 0 4.243 0 5.121.879C21 6.757 21 8.172 21 11v5c0 2.828 0 4.243-.879 5.121C19.243 22 17.828 22 15 22h-3c-2.828 0-4.243 0-5.121-.879C6 20.243 6 18.828 6 16z"/><path d="M6 19a3 3 0 0 1-3-3v-6c0-3.771 0-5.657 1.172-6.828S7.229 2 11 2h4a3 3 0 0 1 3 3"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><!-- Solar download-linear --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M17 9.002c2.175.012 3.353.109 4.121.877C22 10.758 22 12.172 22 15v1c0 2.829 0 4.243-.879 5.122C20.243 22 18.828 22 16 22H8c-2.828 0-4.243 0-5.121-.878C2 20.242 2 18.829 2 16v-1c0-2.828 0-4.242.879-5.121c.768-.768 1.946-.865 4.121-.877"/><path stroke-linejoin="round" d="M12 2v13m0 0l-3-3.5m3 3.5l3-3.5"/></g></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><!-- Solar alt-arrow-down-linear --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m19 9l-7 6l-7-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><!-- Solar home-2-linear --><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12.204c0-2.289 0-3.433.52-4.381c.518-.949 1.467-1.537 3.364-2.715l2-1.241C9.889 2.622 10.892 2 12 2s2.11.622 4.116 1.867l2 1.241c1.897 1.178 2.846 1.766 3.365 2.715S22 9.915 22 12.203v1.522c0 3.9 0 5.851-1.172 7.063S17.771 22 14 22h-4c-3.771 0-5.657 0-6.828-1.212S2 17.626 2 13.725z"/><path stroke-linecap="round" d="M15 18H9"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><!-- Solar arrow-right-linear --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 12h16m0 0l-6-6m6 6l-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><!-- Solar hamburger-menu-linear --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M20 7H4m16 5H4m16 5H4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><!-- Solar file-linear --><g fill="none"><path fill="currentColor" d="m15.393 4.054l-.502.557zm3.959 3.563l-.502.557zm2.302 2.537l-.685.305zM3.172 20.828l.53-.53zm17.656 0l-.53-.53zM14 21.25h-4v1.5h4zM2.75 14v-4h-1.5v4zm18.5-.437V14h1.5v-.437zM14.891 4.61l3.959 3.563l1.003-1.115l-3.958-3.563zm7.859 8.952c0-1.689.015-2.758-.41-3.714l-1.371.61c.266.598.281 1.283.281 3.104zm-3.9-5.389c1.353 1.218 1.853 1.688 2.119 2.285l1.37-.61c-.426-.957-1.23-1.66-2.486-2.79zM10.03 2.75c1.582 0 2.179.012 2.71.216l.538-1.4c-.852-.328-1.78-.316-3.248-.316zm5.865.746c-1.086-.977-1.765-1.604-2.617-1.93l-.537 1.4c.532.204.98.592 2.15 1.645zM10 21.25c-1.907 0-3.261-.002-4.29-.14c-1.005-.135-1.585-.389-2.008-.812l-1.06 1.06c.748.75 1.697 1.081 2.869 1.239c1.15.155 2.625.153 4.489.153zM1.25 14c0 1.864-.002 3.338.153 4.489c.158 1.172.49 2.121 1.238 2.87l1.06-1.06c-.422-.424-.676-1.004-.811-2.01c-.138-1.027-.14-2.382-.14-4.289zM14 22.75c1.864 0 3.338.002 4.489-.153c1.172-.158 2.121-.49 2.87-1.238l-1.06-1.06c-.424.422-1.004.676-2.01.811c-1.027.138-2.382.14-4.289.14zM21.25 14c0 1.907-.002 3.262-.14 4.29c-.135 1.005-.389 1.585-.812 2.008l1.06 1.06c.75-.748 1.081-1.697 1.239-2.869c.155-1.15.153-2.625.153-4.489zm-18.5-4c0-1.907.002-3.261.14-4.29c.135-1.005.389-1.585.812-2.008l-1.06-1.06c-.75.748-1.081 1.697-1.239 2.869C1.248 6.661 1.25 8.136 1.25 10zm7.28-8.75c-1.875 0-3.356-.002-4.511.153c-1.177.158-2.129.49-2.878 1.238l1.06 1.06c.424-.422 1.005-.676 2.017-.811c1.033-.138 2.395-.14 4.312-.14z"/><path stroke="currentColor" stroke-width="1.5" d="M13 2.5V5c0 2.357 0 3.536.732 4.268S15.643 10 18 10h4"/></g></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><!-- Solar sun-linear --><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="6"/><path stroke-linecap="round" d="M12 2v1m0 18v1m10-10h-1M3 12H2m17.07-7.07l-.392.393M5.322 18.678l-.393.393m14.141-.001l-.392-.393M5.322 5.322l-.393-.393"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><!-- Solar moon-linear --><path fill="currentColor" d="m21.067 11.857l-.642-.388zm-8.924-8.924l-.388-.642zM21.25 12A9.25 9.25 0 0 1 12 21.25v1.5c5.937 0 10.75-4.813 10.75-10.75zM12 21.25A9.25 9.25 0 0 1 2.75 12h-1.5c0 5.937 4.813 10.75 10.75 10.75zM2.75 12A9.25 9.25 0 0 1 12 2.75v-1.5C6.063 1.25 1.25 6.063 1.25 12zm12.75 2.25A5.75 5.75 0 0 1 9.75 8.5h-1.5a7.25 7.25 0 0 0 7.25 7.25zm4.925-2.781A5.75 5.75 0 0 1 15.5 14.25v1.5a7.25 7.25 0 0 0 6.21-3.505zM9.75 8.5a5.75 5.75 0 0 1 2.781-4.925l-.776-1.284A7.25 7.25 0 0 0 8.25 8.5zM12 2.75a.38.38 0 0 1-.268-.118a.3.3 0 0 1-.082-.155c-.004-.031-.002-.121.105-.186l.776 1.284c.503-.304.665-.861.606-1.299c-.062-.455-.42-1.026-1.137-1.026zm9.71 9.495c-.066.107-.156.109-.187.105a.3.3 0 0 1-.155-.082a.38.38 0 0 1-.118-.268h1.5c0-.717-.571-1.075-1.026-1.137c-.438-.059-.995.103-1.299.606z"/></symbol>
+  <filter id="nj-liquid-lens" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.03" numOctaves="1" seed="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+<a class="nj-skip" href="#content">Skip to content</a>
+<div class="nj-frame">
+  <div class="nj-window">
+    <div class="nj-backdrop" aria-hidden="true"></div>
+
+    <aside class="nj-sidebar nj-glass" id="sidebar" aria-label="Guide navigation">
+      <div class="nj-sidebar__brand">
+        <a class="nj-logo" href="#overview"><span class="nj-appicon" aria-hidden="true"><img src="assets/logo/njoyy-appicon-glyph.svg" alt="" width="40" height="40"></span><img src="assets/logo/njoyy-logo.svg" alt="nJoyy" width="112" height="51"></a>
+      </div>
+      <p class="nj-sidebar__meta">Partner integration guide · API v2 · Updated 2026-07-29</p>
+      <div class="nj-search nj-glow-hover" role="search">
+        <label class="nj-visually-hidden" for="docsearch">Search the guide</label>
+        <svg class="nj-icon nj-search__icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input class="nj-search__input" id="docsearch" type="search" placeholder="Search…" autocomplete="off" data-nj-search>
+        <kbd class="nj-search__kbd" aria-hidden="true">/</kbd>
+      </div>
+      <nav class="nj-nav" aria-label="Guide">
+        <a class="nj-navitem nj-navitem--home" href="#overview"><svg class="nj-icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+        <details class="nj-navgroup" data-group="access">
+          <summary><span class="nj-navgroup__step" aria-hidden="true">1</span><span>Get access</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-navgroup__items" data-nj-stagger>
+            <a class="nj-navitem" href="#credentials">Credentials</a>
+            <a class="nj-navitem" href="#auth">Authenticate (OAuth 2.0)</a>
+          </div></div></div>
+        </details>
+        <details class="nj-navgroup" data-group="prepare">
+          <summary><span class="nj-navgroup__step" aria-hidden="true">2</span><span>Prepare release</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-navgroup__items" data-nj-stagger>
+            <a class="nj-navitem" href="#rules">Delivery rules</a>
+            <a class="nj-navitem" href="#media">Audio &amp; artwork rules</a>
+            <a class="nj-navitem" href="#formats">Formats</a>
+            <a class="nj-navitem" href="#artists">Artists &amp; parties<span class="nj-tag">ERN</span></a>
+            <a class="nj-navitem" href="#deals">Deal terms<span class="nj-tag">ERN</span></a>
+            <a class="nj-navitem" href="#samples">Sample files</a>
+          </div></div></div>
+        </details>
+        <details class="nj-navgroup" data-group="deliver">
+          <summary><span class="nj-navgroup__step" aria-hidden="true">3</span><span>Deliver</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-navgroup__items" data-nj-stagger>
+            <a class="nj-navitem" href="#json">JSON API</a>
+            <a class="nj-navitem" href="#ernapi">ERN XML / CSV (API)</a>
+            <a class="nj-navitem" href="#sftp">SFTP</a>
+          </div></div></div>
+        </details>
+        <details class="nj-navgroup" data-group="track">
+          <summary><span class="nj-navgroup__step" aria-hidden="true">4</span><span>Track & manage</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-navgroup__items" data-nj-stagger>
+            <a class="nj-navitem" href="#lifecycle">Submission lifecycle</a>
+            <a class="nj-navitem" href="#webhooks">Webhooks</a>
+            <a class="nj-navitem" href="#catalog">Catalog &amp; availability</a>
+            <a class="nj-navitem" href="#intents">Update, takedown &amp; redelivery</a>
+          </div></div></div>
+        </details>
+        <details class="nj-navgroup" data-group="reference">
+          <summary><span class="nj-navgroup__step" aria-hidden="true">≡</span><span>Reference</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-navgroup__items" data-nj-stagger>
+            <a class="nj-navitem" href="#endpoints">Endpoints</a>
+            <a class="nj-navitem" href="#errors">Errors &amp; rate limits</a>
+            <a class="nj-navitem" href="#whatsnew">What’s new</a>
+            <a class="nj-navitem" href="#reporting">Reporting<span class="nj-tag">Soon</span></a>
+            <a class="nj-navitem" href="#support">Support</a>
+          </div></div></div>
+        </details>
+        <p class="nj-nav__empty" data-nj-search-empty hidden>No matches</p>
+      </nav>
+      <div class="nj-sidebar__foot">Developed by <strong>StreamPay</strong>.</div>
+    </aside>
+    <div class="nj-scrim" data-nj-scrim hidden></div>
+
+    <main class="nj-main" id="content" tabindex="-1">
+      <div class="nj-pagebar">
+        <a class="nj-logo nj-pagebar__logo" href="#overview"><span class="nj-appicon" aria-hidden="true"><img src="assets/logo/njoyy-appicon-glyph.svg" alt="" width="34" height="34"></span><img src="assets/logo/njoyy-logo.svg" alt="nJoyy" width="88" height="40"></a>
+        <span class="nj-pagebar__spacer"></span>
+        <button type="button" class="nj-themeswitch" role="switch" aria-checked="false" aria-label="Dark mode" data-pos="light" data-nj-theme-toggle>
+          <span class="nj-themeswitch__rail" aria-hidden="true"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span>
+          <span class="nj-themeswitch__knob" aria-hidden="true"><span class="nj-themeswitch__glyph"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span></span>
+        </button>
+        <button type="button" class="nj-button nj-button--icon nj-pagebar__menu" data-nj-menu aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="nj-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      </div>
+      <div class="nj-content" data-nj-router>
+
+        <section class="nj-page nj-home" id="overview" data-group="home" aria-labelledby="overview-h">
+          <h1 class="nj-hero__title" id="overview-h" tabindex="-1">Partner integration guide</h1>
+          <div class="nj-hero__rule" aria-hidden="true"></div>
+          <p class="nj-hero__lead">How to deliver your music catalog to StreamPay on <strong>API v2</strong>. Deliver releases three ways: the <strong>JSON API</strong> (recommended, self-serve), <strong>ERN&nbsp;4.3 XML / CSV</strong> over the API, or <strong>SFTP</strong> (automated, bulk). Content is sanitized, validated, signed and handed to the StreamPay core for catalog publication.</p>
+          <div class="nj-callout nj-prose" role="note">Base URL: <span class="nj-codechip"><code>https://ingestion.njoyy.streampay.cloud</code><button type="button" class="nj-button" data-nj-copy="https://ingestion.njoyy.streampay.cloud"><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></span>. The full interactive reference (with “try it out”) lives at <a href="https://ingestion.njoyy.streampay.cloud/api-docs"><code>/api-docs</code></a>. All connections require TLS 1.2+.</div>
+
+          <h2 class="nj-block-label">How delivery works</h2>
+          <ol class="nj-journey">
+        <li class="nj-journey__step"><a class="nj-journey__link nj-glass nj-glass--card nj-glow-hover" href="#credentials">
+          <span class="nj-journey__num" aria-hidden="true">1</span>
+          <span class="nj-journey__title"><span class="nj-visually-hidden">Step 1: </span>Get access</span>
+          <span class="nj-journey__meta">Credentials · Authenticate (OAuth 2.0)</span>
+          <svg class="nj-icon nj-journey__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li class="nj-journey__step"><a class="nj-journey__link nj-glass nj-glass--card nj-glow-hover" href="#rules">
+          <span class="nj-journey__num" aria-hidden="true">2</span>
+          <span class="nj-journey__title"><span class="nj-visually-hidden">Step 2: </span>Prepare your release</span>
+          <span class="nj-journey__meta">Delivery rules · Audio &amp; artwork rules · Formats · Artists &amp; parties · Deal terms · Sample files</span>
+          <svg class="nj-icon nj-journey__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li class="nj-journey__step"><a class="nj-journey__link nj-glass nj-glass--card nj-glow-hover" href="#json">
+          <span class="nj-journey__num" aria-hidden="true">3</span>
+          <span class="nj-journey__title"><span class="nj-visually-hidden">Step 3: </span>Deliver</span>
+          <span class="nj-journey__meta">JSON API · ERN XML / CSV (API) · SFTP</span>
+          <svg class="nj-icon nj-journey__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li class="nj-journey__step"><a class="nj-journey__link nj-glass nj-glass--card nj-glow-hover" href="#lifecycle">
+          <span class="nj-journey__num" aria-hidden="true">4</span>
+          <span class="nj-journey__title"><span class="nj-visually-hidden">Step 4: </span>Track & manage</span>
+          <span class="nj-journey__meta">Submission lifecycle · Webhooks · Catalog &amp; availability · Update, takedown &amp; redelivery</span>
+          <svg class="nj-icon nj-journey__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          </ol>
+
+          <h2 class="nj-block-label">Choose a delivery method</h2>
+          <div class="nj-cards">
+            <a class="nj-card nj-glass nj-glass--card nj-glow-hover" href="#json">
+              <span class="nj-card__title">JSON API <svg class="nj-icon nj-card__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              <span class="nj-card__meta">Recommended, self-serve</span>
+            </a>
+            <a class="nj-card nj-glass nj-glass--card nj-glow-hover" href="#ernapi">
+              <span class="nj-card__title">ERN 4.3 XML / CSV <svg class="nj-icon nj-card__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              <span class="nj-card__meta">Over the API</span>
+            </a>
+            <a class="nj-card nj-glass nj-glass--card nj-glow-hover" href="#sftp">
+              <span class="nj-card__title">SFTP <svg class="nj-icon nj-card__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              <span class="nj-card__meta">Automated, bulk</span>
+            </a>
+          </div>
+
+          <h2 class="nj-block-label">Latest update</h2>
+          <a class="nj-latest nj-glass nj-glass--card nj-glow-hover" href="#whatsnew"><time datetime="2026-07-29">29 July 2026</time><span class="nj-latest__title">Artists are read from DDEX parties, not the display name</span><span class="nj-latest__more">All updates <svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
+        </section>
+
+<section class="nj-section nj-page nj-prose" id="credentials" data-group="access" aria-labelledby="credentials-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">1 · Get access</span>
+    <h2 id="credentials-h" tabindex="-1">Credentials<a class="nj-anchor" href="#credentials" aria-label="Link to this section">#</a></h2>
+  </header>
+<p>StreamPay provisions your account and gives you:</p>
+<ul>
+  <li>An OAuth <strong>client_id</strong> and <strong>client_secret</strong> (for the JSON / ERN / CSV API).</li>
+  <li>For SFTP: a <strong>host + port</strong> and a <strong>username</strong> (your distributor code); you register your own SSH public key.</li>
+</ul>
+<p>A legacy header key (<code>x-distributor-code</code> + <code>x-distributor-api-key</code>) is still accepted for existing integrations but is <strong>deprecated</strong> - new integrations should use OAuth.</p>
+<p><strong>Our DDEX Party ID (DPID):</strong> address ERN deliveries to nJoyy as the recipient with <code>&lt;MessageRecipient&gt;&lt;PartyId&gt;PADPIDA2026040104W&lt;/PartyId&gt;&lt;/MessageRecipient&gt;</code>. On the wire the DPID is written without hyphens (registered value <code>PA-DPIDA-2026040104-W</code>). An ERN addressed to a different recipient is flagged, and may be rejected once recipient validation is enforced, so please send it correctly.</p>
+<div class="nj-callout" role="note">Keep your <code>client_secret</code> in a secrets manager, never in source control. Rotate it any time with <code>POST /oauth/rotate-secret</code>; rotate the SFTP/legacy key via StreamPay support.</div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#overview" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Home</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#auth" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Authenticate (OAuth 2.0)</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="auth" data-group="access" aria-labelledby="auth-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">1 · Get access</span>
+    <h2 id="auth-h" tabindex="-1">Authenticate (OAuth 2.0)<a class="nj-anchor" href="#auth" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#credentials"><span class="nj-prereq__n" aria-hidden="true">1</span>Credentials</a></nav>
+  </header>
+<p>Exchange your client credentials for a short-lived bearer token, then send it on every API call.</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code><span class="tok-c"># get a token (client_credentials grant)</span>
+curl -XPOST $BASE/oauth/token \
+  -d grant_type=client_credentials \
+  -d client_id=$CLIENT_ID -d client_secret=$CLIENT_SECRET \
+  -d scope="distribution:read distribution:write"
+<span class="tok-c"># → { "access_token":"eyJ…", "token_type":"Bearer", "expires_in":3600,</span>
+<span class="tok-c">#     "refresh_token":"…", "scope":"distribution:read distribution:write" }</span>
+
+<span class="tok-c"># use it</span>
+curl $BASE/v2/releases -H "Authorization: Bearer $ACCESS_TOKEN"</code></pre>
+</div>
+<p>Access tokens expire after 1 hour - refresh before expiry with <code>grant_type=refresh_token</code> (each refresh rotates the refresh token). Scopes: <code>distribution:read</code>, <code>distribution:write</code>.</p>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#credentials" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Credentials</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#rules" rel="next">
+      <span class="nj-pager__dir">Next step · Prepare your release<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Delivery rules</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="rules" data-group="prepare" aria-labelledby="rules-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">2 · Prepare your release</span>
+    <h2 id="rules-h" tabindex="-1">Delivery rules<a class="nj-anchor" href="#rules" aria-label="Link to this section">#</a></h2>
+  </header>
+<ul>
+  <li><strong>Every release must carry a UPC or EAN barcode</strong> (12 or 13 digits). It is the release's identity - a delivery without one is rejected (<code>MISSING_UPC</code>).</li>
+  <li><strong>One release = one barcode.</strong> To correct or re-deliver a release, keep the <em>same</em> UPC and bump <code>external_ref</code> with a version suffix (e.g. <code>-v2</code>). Never re-send the same release under a fresh <code>external_ref</code> - that is how duplicates are created.</li>
+  <li><strong>Assets before metadata.</strong> Upload audio/artwork first, then submit the release (over SFTP, upload the ERN/CSV <em>last</em>). One audio file per ISRC, named <code>{ISRC}.{ext}</code>.</li>
+  <li><strong>ERN:</strong> ERN 4.3, no DOCTYPE/DTD, a <code>ResourceGroup</code> per <code>SoundRecording</code>, and a <code>DealList</code> with <code>CommercialModelType</code> + <code>UseType</code> per <a href="#deals">Deal terms</a>.</li>
+  <li><strong>Scope:</strong> over SFTP you only see your own folder; over the API you can only submit keys under your own prefix.</li>
+</ul>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#auth" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Authenticate (OAuth 2.0)</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#media" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Audio &amp; artwork rules</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="media" data-group="prepare" aria-labelledby="media-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">2 · Prepare your release</span>
+    <h2 id="media-h" tabindex="-1">Audio &amp; artwork rules<a class="nj-anchor" href="#media" aria-label="Link to this section">#</a></h2>
+  </header>
+<p>Non-compliant media is rejected at submission with a specific error code.</p>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="Asset Requirement">
+<table class="nj-table">
+<thead><tr><th>Asset</th><th>Requirement</th></tr></thead>
+<tbody>
+<tr><td>Audio format</td><td>WAV or FLAC (recommended), MP3/AAC (legacy). Max size: WAV 2&nbsp;GB, FLAC 1.5&nbsp;GB, MP3/AAC 50&nbsp;MB.</td></tr>
+<tr><td>Audio quality</td><td>Lossless masters preferred. WAV/FLAC up to <strong>24-bit / 96&nbsp;kHz</strong> are accepted and stored as delivered (no minimum sample rate or bit depth is enforced, and files are not re-encoded at ingest). Deliver the highest-quality master you have.</td></tr>
+<tr><td>Audio file name</td><td><code>{ISRC}.{ext}</code> - uppercase ISRC, no hyphens, lowercase extension (e.g. <code>GBDUW2400123.wav</code>). Must match the track’s ISRC.</td></tr>
+<tr><td>Cover art</td><td>JPEG or PNG, <strong>exactly square</strong>, <strong>3000×3000&nbsp;px</strong> minimum, <strong>sRGB</strong> (CMYK rejected). 1-20&nbsp;MB (JPEG) / up to 30&nbsp;MB (PNG).</td></tr>
+<tr><td>Checksums</td><td><code>md5_<wbr>checksum</code> + <code>sha256_<wbr>checksum</code> declared at presign are verified server-side; a mismatch rejects the submission (<code>CHECKSUM_<wbr>MISMATCH</code>).</td></tr>
+<tr><td>Duration</td><td>JSON <code>duration_<wbr>seconds</code> (integer) is required per track and is used as delivered (converted to ERN <code>PT#S</code> downstream); send the track’s true length. ERN carries <code>&lt;Duration&gt;</code> as ISO-8601 (e.g. <code>PT3M34S</code>).</td></tr>
+</tbody>
+</table></div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#rules" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Delivery rules</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#formats" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Formats</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="formats" data-group="prepare" aria-labelledby="formats-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">2 · Prepare your release</span>
+    <h2 id="formats-h" tabindex="-1">Formats: JSON / ERN / CSV<a class="nj-anchor" href="#formats" aria-label="Link to this section">#</a></h2>
+  </header>
+<p><strong>JSON</strong> (recommended) - full support for contributor <code>ipi</code>/<code>pro</code>/<code>dpid</code>, rights holders, and territory include/exclude. <code>Composer</code>/<code>Lyricist</code> require an <code>ipi</code>; <code>MusicPublisher</code>/<code>RightsController</code> require a <code>dpid</code>; at least one <code>MainArtist</code> is required.</p>
+<p><strong>ERN XML</strong> - DDEX ERN <strong>4.3</strong> required (4.1 and 3.8.2 accepted). Every <code>&lt;SoundRecording&gt;</code> must include a <code>&lt;ResourceGroup&gt;</code> block, and reference assets via <code>&lt;URI&gt;</code>:</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">XML</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="XML example"><code>&lt;NewReleaseMessage MessageSchemaVersionId="ern/43"&gt;
+  …
+  &lt;ResourceList&gt;
+    &lt;SoundRecording&gt;
+      &lt;ISRC&gt;GBDUW2400123&lt;/ISRC&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Midnight Echo&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;TechnicalSoundRecording&gt;&lt;URI&gt;…GBDUW2400123.wav&lt;/URI&gt;&lt;/TechnicalSoundRecording&gt;
+      &lt;ResourceGroup&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+        &lt;ResourceGroupContentItem&gt;&lt;ReleaseResourceReference&gt;A1&lt;/ReleaseResourceReference&gt;&lt;/ResourceGroupContentItem&gt;
+      &lt;/ResourceGroup&gt;
+    &lt;/SoundRecording&gt;
+    &lt;Image&gt;&lt;TechnicalImageDetails&gt;&lt;URI&gt;…5099987654321_front.jpg&lt;/URI&gt;&lt;/TechnicalImageDetails&gt;&lt;/Image&gt;
+  &lt;/ResourceList&gt;
+&lt;/NewReleaseMessage&gt;</code></pre>
+</div>
+<div class="nj-callout nj-callout--warn" role="note"><span class="nj-visually-hidden">Warning: </span>ERN files must not contain a DTD / DOCTYPE (rejected for security). Missing <code>ResourceGroup</code> is rejected (<code>MISSING_RESOURCE_GROUP</code>); an unsupported schema version is rejected (<code>UNSUPPORTED_ERN_VERSION</code>).</div>
+<p><strong>CSV</strong> (legacy, limited - no IPI/DPID/checksums). Header row required; columns: <code>upc</code>, <code>isrc</code>, <code>title</code>, <code>artist_display</code> (required), <code>release_title</code>, <code>release_date</code>, <code>audio_object_key</code>, <code>artwork_object_key</code>, <code>territories</code> (e.g. <code>NG|GH</code>), <code>language_code</code>. CSV cannot express deal terms, the <a href="#deals">standard nJoyy grant</a> is applied automatically.</p>
+
+<h3>Territories, genres &amp; language</h3>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="Field Format">
+<table class="nj-table">
+<thead><tr><th>Field</th><th>Format</th></tr></thead>
+<tbody>
+<tr><td>Territories</td><td><strong>ISO 3166-1 alpha-2</strong> country codes (<code>NG</code>, <code>GH</code>, <code>GB</code>), or the literal <code>Worldwide</code> for global. JSON uses <code>territories.include</code> / <code>territories.exclude</code>; CSV pipe-delimits them (<code>NG|GH</code>); ERN uses <code>&lt;TerritoryCode&gt;</code> to grant and <code>&lt;ExcludedTerritoryCode&gt;</code> to withhold. One <code>&lt;DealTerms&gt;</code> block may name several of each, and every one inherits that block's <code>&lt;ValidityPeriod&gt;</code>. Codes are normalized to uppercase and passed through as delivered, so use valid codes, an unrecognized code is not rejected but simply won’t match any market downstream.</td></tr>
+<tr><td>Genres</td><td>Free-text and mapped to DSP taxonomies downstream, no fixed enum is enforced. For best matching use standard names (Pop, Rock, Hip-Hop, Afrobeats, Electronic, Gospel, Classical, Jazz, …).</td></tr>
+<tr><td>Language</td><td><strong>ISO 639-1</strong> two-letter codes (<code>en</code>, <code>fr</code>, <code>yo</code>). Regional subtags may be sent but are normalized to the base code.</td></tr>
+</tbody>
+</table></div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#media" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Audio &amp; artwork rules</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#artists" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Artists &amp; parties</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="artists" data-group="prepare" aria-labelledby="artists-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">2 · Prepare your release</span>
+    <h2 id="artists-h" tabindex="-1">Artists &amp; parties <span class="nj-tag">ERN only</span><a class="nj-anchor" href="#artists" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#formats"><span class="nj-prereq__n" aria-hidden="true">2</span>Formats</a></nav>
+  </header>
+<p>An artist is identified by a <strong>party</strong>, never by the display line. Declare each person or group once in <code>&lt;PartyList&gt;</code>, then reference them wherever they are credited:</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">XML</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="XML example"><code>&lt;PartyList&gt;
+  &lt;Party&gt;
+    &lt;PartyReference&gt;P1&lt;/PartyReference&gt;
+    &lt;PartyName&gt;&lt;FullName&gt;Aurora&lt;/FullName&gt;&lt;/PartyName&gt;
+    &lt;PartyId&gt;PADPIDA2024123456O&lt;/PartyId&gt;
+  &lt;/Party&gt;
+  &lt;Party&gt;
+    &lt;PartyReference&gt;P2&lt;/PartyReference&gt;
+    &lt;PartyName&gt;&lt;FullName&gt;Kite&lt;/FullName&gt;&lt;/PartyName&gt;
+  &lt;/Party&gt;
+&lt;/PartyList&gt;
+
+<span class="tok-c">&lt;!-- on the Release and on every SoundRecording the artist performs --&gt;</span>
+&lt;DisplayArtistName&gt;Aurora featuring Kite&lt;/DisplayArtistName&gt;
+&lt;DisplayArtist&gt;
+  &lt;ArtistPartyReference&gt;P1&lt;/ArtistPartyReference&gt;
+  &lt;DisplayArtistRole&gt;MainArtist&lt;/DisplayArtistRole&gt;
+  &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+&lt;/DisplayArtist&gt;
+&lt;DisplayArtist&gt;
+  &lt;ArtistPartyReference&gt;P2&lt;/ArtistPartyReference&gt;
+  &lt;DisplayArtistRole&gt;FeaturedArtist&lt;/DisplayArtistRole&gt;
+  &lt;SequenceNumber&gt;2&lt;/SequenceNumber&gt;
+&lt;/DisplayArtist&gt;</code></pre>
+</div>
+<h3>Rules</h3>
+<ul>
+  <li><strong>One party per person or group.</strong> “Aurora”, “Kite” — not “Aurora featuring Kite”. A party naming two people becomes one artist, and neither of them can be found on their own page.</li>
+  <li><strong><code>&lt;DisplayArtistName&gt;</code> is the caption.</strong> Send it however it should read on the release; we store and display it verbatim. It is never split, and never used to match or create an artist.</li>
+  <li><strong>Supply <code>&lt;PartyId&gt;</code> when you have one</strong> (DPID or ISNI). Names collide between real artists and drift between deliveries; an identifier does neither. Without one we match on name, which works but is weaker.</li>
+  <li><strong>Order by <code>&lt;SequenceNumber&gt;</code>.</strong> The first credit is treated as the release’s principal artist.</li>
+  <li><strong>Roles:</strong> <code>MainArtist</code> and <code>FeaturedArtist</code> on <code>&lt;DisplayArtist&gt;</code>; <code>Composer</code>, <code>Lyricist</code>, <code>Producer</code> and the rest on <code>&lt;Contributor&gt;</code> / <code>&lt;ResourceContributor&gt;</code>. Unrecognised roles are preserved rather than dropped.</li>
+  <li><strong>ERN 3.8.2:</strong> no <code>PartyList</code> is needed — inline <code>&lt;DisplayArtist&gt;&lt;PartyName&gt;&lt;FullName&gt;</code> with <code>&lt;ArtistRole&gt;</code> is read the same way.</li>
+  <li><strong>If you send no parties</strong> the release is still accepted and credited from the display name, and the submission carries a <code>ARTIST_FROM_DISPLAY_NAME</code> warning. Nothing is rejected over this.</li>
+</ul>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#formats" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Formats</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#deals" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Deal terms</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="deals" data-group="prepare" aria-labelledby="deals-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">2 · Prepare your release</span>
+    <h2 id="deals-h" tabindex="-1">Deal terms: CommercialModelType &amp; UseType <span class="nj-tag">ERN only</span><a class="nj-anchor" href="#deals" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#formats"><span class="nj-prereq__n" aria-hidden="true">2</span>Formats</a></nav>
+  </header>
+<p>ERN <code>&lt;DealList&gt;</code> communicates <strong>which exploitation rights you grant to nJoyy</strong> — not how the consumer pays (billing channel). Partners granting full catalog access should use this mapping:</p>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="njoyy service CommercialModelType UseType">
+<table class="nj-table">
+<thead><tr><th>nJoyy service</th><th><code>CommercialModelType</code></th><th><code>UseType</code></th></tr></thead>
+<tbody>
+<tr><td>nJoyy Free (ad-funded)</td><td><code>AdvertisementSupportedModel</code></td><td><code>Stream</code> or <code>OnDemandStream</code></td></tr>
+<tr><td>nJoyy Premium</td><td><code>SubscriptionModel</code></td><td><code>Stream</code> or <code>OnDemandStream</code> + <code>ConditionalDownload</code></td></tr>
+</tbody>
+</table></div>
+<p>There is no separate ERN commercial model for carrier or in-app billing — both map to <code>SubscriptionModel</code> as the paid streaming right. How consumers actually listened is reported separately in DSR usage files (see note below).</p>
+<h3>Recommended ERN shape (single release)</h3>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">XML</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="XML example"><code>&lt;DealList&gt;
+  &lt;ReleaseDeal&gt;
+    &lt;DealReleaseReference&gt;R0&lt;/DealReleaseReference&gt;
+    &lt;Deal&gt;
+      &lt;DealTerms&gt;
+        &lt;CommercialModelType&gt;AdvertisementSupportedModel&lt;/CommercialModelType&gt;
+        &lt;CommercialModelType&gt;SubscriptionModel&lt;/CommercialModelType&gt;
+        &lt;UseType&gt;Stream&lt;/UseType&gt;
+        &lt;UseType&gt;ConditionalDownload&lt;/UseType&gt;
+        &lt;TerritoryCode&gt;Worldwide&lt;/TerritoryCode&gt;
+        &lt;ValidityPeriod&gt;&lt;StartDate&gt;2024-06-15&lt;/StartDate&gt;&lt;/ValidityPeriod&gt;
+      &lt;/DealTerms&gt;
+    &lt;/Deal&gt;
+  &lt;/ReleaseDeal&gt;
+&lt;/DealList&gt;</code></pre>
+</div>
+<div class="nj-callout" role="note">Reference: <a href="https://kb.ddex.net/implementing-each-standard/best-practices-for-all-ddex-standards/deals-and-commercial-aspects/recommended-use-of-commercialmodeltype-and-usetype-in-ern-4/">DDEX ERN-4 CommercialModelType &amp; UseType best practices</a>.</div>
+<h3>Rules</h3>
+<ul>
+  <li><strong>Deals present = upsert, no deals = takedown.</strong> An ERN with a <code>DealList</code> publishes or updates the release (insert or update by UPC/EAN). An ERN with <strong>no</strong> <code>DealList</code> withdraws a release we already hold (a dealless ERN for an unknown barcode is rejected with <code>TAKEDOWN_TARGET_NOT_FOUND</code>). This follows standard DDEX practice.</li>
+  <li><strong>Required on new releases.</strong> A new-release <code>DealList</code> must carry at least one <code>DealTerms</code> with both <code>CommercialModelType</code> and <code>UseType</code>.</li>
+  <li><strong>Grant both models</strong> when delivering to the full nJoyy catalog: <code>AdvertisementSupportedModel</code> and <code>SubscriptionModel</code>.</li>
+  <li><strong>Offline:</strong> include <code>ConditionalDownload</code> whenever <code>SubscriptionModel</code> is present (nJoyy supports offline listening).</li>
+  <li><strong>Streaming use type:</strong> use <code>Stream</code> (generic on-demand) <em>or</em> <code>OnDemandStream</code> (specific) not both in the same <code>DealTerms</code>.</li>
+  <li><strong>Not supported on this path:</strong> downloads (<code>PayAsYouGoModel</code> / <code>PermanentDownload</code>), radio-style (<code>NonInteractiveStream</code>), ringtones (<code>MobileUse</code>/*), UGC/fingerprinting (<code>RightsClaimModel</code>), or <code>AsPerContract</code>.</li>
+  <li><strong>JSON:</strong> optional <code>release.deals</code> array (same deal semantics). When omitted on <code>distribute</code>, the standard grant above is applied, on the JSON path use <code>"intent":"takedown"</code> to withdraw (dealless-as-takedown is the ERN convention).</li>
+  <li><strong>CSV:</strong> cannot express deals, the standard grant is applied automatically.</li>
+</ul>
+<p id="deals-note-reporting" class="nj-muted">Usage/revenue reporting back to partners uses the same DDEX vocabulary in DSR flat files, that is outbound from StreamPay and documented separately.</p>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#artists" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Artists &amp; parties</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#samples" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Sample files</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="samples" data-group="prepare" aria-labelledby="samples-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">2 · Prepare your release</span>
+    <h2 id="samples-h" tabindex="-1">Sample files<a class="nj-anchor" href="#samples" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#formats"><span class="nj-prereq__n" aria-hidden="true">2</span>Formats</a><a class="nj-prereq" href="#artists"><span class="nj-prereq__n" aria-hidden="true">2</span>Artists &amp; parties</a><a class="nj-prereq" href="#deals"><span class="nj-prereq__n" aria-hidden="true">2</span>Deal terms</a></nav>
+  </header>
+<p>Complete, ready-to-use examples for every scenario. Each metadata file is validated against the live parsers, so it ingests as-is - just swap the <code>media_ref</code> / asset keys for your own uploads. Every file is downloadable from <code>/samples/</code>.</p>
+<h3>New release (single)</h3>
+<div class="nj-filelinks"><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/release.json" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>release.json</a><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/release.ern.xml" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>release.ern.xml</a><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/release.csv" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>release.csv</a></div>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>release.json</code> - JSON submission (recommended)</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JSON</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="release.json"><code>{
+  &quot;external_ref&quot;: &quot;nocturnal-2024-001&quot;,
+  &quot;intent&quot;: &quot;distribute&quot;,
+  &quot;release&quot;: {
+    &quot;title&quot;: &quot;Midnight Echo&quot;,
+    &quot;upc&quot;: &quot;5099987654321&quot;,
+    &quot;release_date&quot;: &quot;2024-06-15&quot;,
+    &quot;release_type&quot;: &quot;single&quot;,
+    &quot;label&quot;: { &quot;name&quot;: &quot;Nocturnal Recordings&quot;, &quot;dpid&quot;: &quot;PADPIDA2024123456O&quot; },
+    &quot;genres&quot;: [&quot;Electronic&quot;, &quot;Ambient&quot;],
+    &quot;territories&quot;: { &quot;include&quot;: [&quot;Worldwide&quot;], &quot;exclude&quot;: [&quot;CN&quot;, &quot;KP&quot;] },
+    &quot;artwork&quot;: [
+      { &quot;media_ref&quot;: &quot;med_REPLACE_WITH_YOUR_ARTWORK_REF&quot;, &quot;artwork_type&quot;: &quot;FrontCoverImage&quot; }
+    ],
+    &quot;tracks&quot;: [
+      {
+        &quot;isrc&quot;: &quot;GBDUW2400123&quot;,
+        &quot;title&quot;: &quot;Midnight Echo&quot;,
+        &quot;track_number&quot;: 1,
+        &quot;disc_number&quot;: 1,
+        &quot;duration_seconds&quot;: 214,
+        &quot;parental_advisory&quot;: false,
+        &quot;language&quot;: &quot;en&quot;,
+        &quot;media_ref&quot;: &quot;med_REPLACE_WITH_YOUR_AUDIO_REF&quot;,
+        &quot;contributors&quot;: [
+          { &quot;name&quot;: &quot;Jane Composer&quot;, &quot;role&quot;: &quot;Composer&quot;, &quot;ipi&quot;: &quot;00000000250&quot;, &quot;pro&quot;: &quot;ASCAP&quot; },
+          { &quot;name&quot;: &quot;John Lyricist&quot;, &quot;role&quot;: &quot;Lyricist&quot;, &quot;ipi&quot;: &quot;00000000251&quot;, &quot;pro&quot;: &quot;BMI&quot; },
+          { &quot;name&quot;: &quot;Nocturnal Recordings&quot;, &quot;role&quot;: &quot;MusicPublisher&quot;, &quot;dpid&quot;: &quot;PADPIDA2024123456O&quot; },
+          { &quot;name&quot;: &quot;Aurora&quot;, &quot;role&quot;: &quot;MainArtist&quot; }
+        ]
+      }
+    ],
+    &quot;rights&quot;: {
+      &quot;copyright_year&quot;: 2024,
+      &quot;copyright_holder&quot;: &quot;Nocturnal Recordings&quot;,
+      &quot;master_rights_holder&quot;: &quot;Nocturnal Recordings&quot;,
+      &quot;publishing_rights_holder&quot;: &quot;Nocturnal Recordings&quot;,
+      &quot;dpid&quot;: &quot;PADPIDA2024123456O&quot;
+    },
+    &quot;deals&quot;: [{
+      &quot;commercial_model_types&quot;: [&quot;AdvertisementSupportedModel&quot;, &quot;SubscriptionModel&quot;],
+      &quot;use_types&quot;: [&quot;Stream&quot;, &quot;ConditionalDownload&quot;],
+      &quot;territory&quot;: &quot;Worldwide&quot;,
+      &quot;starts_at&quot;: &quot;2024-06-15&quot;
+    }]
+  }
+}</code></pre>
+</div></div></div></div>
+</details>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>release.ern.xml</code> - DDEX ERN 4.3 XML</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">XML</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="release.ern.xml"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;ern:NewReleaseMessage xmlns:ern=&quot;http://ddex.net/xml/ern/43&quot; MessageSchemaVersionId=&quot;ern/43&quot; LanguageAndScriptCode=&quot;en&quot;&gt;
+  &lt;MessageHeader&gt;
+    &lt;MessageThreadId&gt;thread-nocturnal-001&lt;/MessageThreadId&gt;
+    &lt;MessageId&gt;MSG-NOCTURNAL-001&lt;/MessageId&gt;
+    &lt;MessageSender&gt;
+      &lt;PartyId&gt;PADPIDA2024123456O&lt;/PartyId&gt;
+      &lt;PartyName&gt;&lt;FullName&gt;Nocturnal Recordings&lt;/FullName&gt;&lt;/PartyName&gt;
+    &lt;/MessageSender&gt;
+    &lt;MessageRecipient&gt;
+      &lt;PartyId&gt;PADPIDA2026040104W&lt;/PartyId&gt;
+    &lt;/MessageRecipient&gt;
+    &lt;MessageCreatedDateTime&gt;2024-06-01T12:00:00Z&lt;/MessageCreatedDateTime&gt;
+  &lt;/MessageHeader&gt;
+
+  &lt;PartyList&gt;
+    &lt;Party&gt;
+      &lt;PartyReference&gt;P1&lt;/PartyReference&gt;
+      &lt;PartyName&gt;&lt;FullName&gt;Aurora&lt;/FullName&gt;&lt;/PartyName&gt;
+      &lt;PartyId&gt;PADPIDA2024123456O&lt;/PartyId&gt;
+    &lt;/Party&gt;
+    &lt;Party&gt;
+      &lt;PartyReference&gt;P2&lt;/PartyReference&gt;
+      &lt;PartyName&gt;&lt;FullName&gt;Kite&lt;/FullName&gt;&lt;/PartyName&gt;
+    &lt;/Party&gt;
+  &lt;/PartyList&gt;
+
+  &lt;ResourceList&gt;
+    &lt;SoundRecording&gt;
+      &lt;SoundRecordingType&gt;MusicalWorkSoundRecording&lt;/SoundRecordingType&gt;
+      &lt;SoundRecordingId&gt;
+        &lt;ISRC&gt;GBDUW2400123&lt;/ISRC&gt;
+        <span class="tok-c">&lt;!-- Optional: your own track id, echoed back on royalty statements --&gt;</span>
+        &lt;ProprietaryId Namespace="YOUR_DPID"&gt;YOUR-TRACK-ID-001&lt;/ProprietaryId&gt;
+      &lt;/SoundRecordingId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Midnight Echo&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;Duration&gt;PT3M34S&lt;/Duration&gt;
+      <span class="tok-c">&lt;!-- The caption: shown as written, never used to identify an artist. --&gt;</span>
+      &lt;DisplayArtistName&gt;Aurora featuring Kite&lt;/DisplayArtistName&gt;
+      <span class="tok-c">&lt;!-- The identities: one entry per artist, referencing PartyList. --&gt;</span>
+      &lt;DisplayArtist&gt;
+        &lt;ArtistPartyReference&gt;P1&lt;/ArtistPartyReference&gt;
+        &lt;DisplayArtistRole&gt;MainArtist&lt;/DisplayArtistRole&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+      &lt;/DisplayArtist&gt;
+      &lt;DisplayArtist&gt;
+        &lt;ArtistPartyReference&gt;P2&lt;/ArtistPartyReference&gt;
+        &lt;DisplayArtistRole&gt;FeaturedArtist&lt;/DisplayArtistRole&gt;
+        &lt;SequenceNumber&gt;2&lt;/SequenceNumber&gt;
+      &lt;/DisplayArtist&gt;
+      &lt;Contributor&gt;
+        &lt;PartyName&gt;&lt;FullName&gt;Jane Composer&lt;/FullName&gt;&lt;/PartyName&gt;
+        &lt;Role&gt;Composer&lt;/Role&gt;
+        &lt;IpiNameNumber&gt;00000000250&lt;/IpiNameNumber&gt;
+      &lt;/Contributor&gt;
+      &lt;ParentalWarningType&gt;NotExplicit&lt;/ParentalWarningType&gt;
+      &lt;PLineText&gt;2024 Nocturnal Recordings&lt;/PLineText&gt;
+      &lt;TechnicalSoundRecording&gt;
+        &lt;URI&gt;GBDUW2400123.wav&lt;/URI&gt;
+      &lt;/TechnicalSoundRecording&gt;
+      <span class="tok-c">&lt;!-- ResourceGroup ties each SoundRecording to the release (mandatory in ERN 4.3) --&gt;</span>
+      &lt;ResourceGroup&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+        &lt;ResourceGroupContentItem&gt;
+          &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+          &lt;ResourceType&gt;SoundRecording&lt;/ResourceType&gt;
+          &lt;ReleaseResourceReference&gt;A1&lt;/ReleaseResourceReference&gt;
+        &lt;/ResourceGroupContentItem&gt;
+      &lt;/ResourceGroup&gt;
+    &lt;/SoundRecording&gt;
+
+    &lt;Image&gt;
+      &lt;ImageType&gt;FrontCoverImage&lt;/ImageType&gt;
+      &lt;ImageId&gt;&lt;ProprietaryId&gt;ART-001&lt;/ProprietaryId&gt;&lt;/ImageId&gt;
+      &lt;TechnicalImageDetails&gt;&lt;URI&gt;5099987654321_front.jpg&lt;/URI&gt;&lt;/TechnicalImageDetails&gt;
+    &lt;/Image&gt;
+  &lt;/ResourceList&gt;
+
+  &lt;ReleaseList&gt;
+    &lt;Release&gt;
+      &lt;ReleaseReference&gt;R0&lt;/ReleaseReference&gt;
+      &lt;ReleaseId&gt;&lt;ICPN&gt;5099987654321&lt;/ICPN&gt;&lt;/ReleaseId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Midnight Echo&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;DisplayArtistName&gt;Aurora featuring Kite&lt;/DisplayArtistName&gt;
+      &lt;DisplayArtist&gt;
+        &lt;ArtistPartyReference&gt;P1&lt;/ArtistPartyReference&gt;
+        &lt;DisplayArtistRole&gt;MainArtist&lt;/DisplayArtistRole&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+      &lt;/DisplayArtist&gt;
+      &lt;DisplayArtist&gt;
+        &lt;ArtistPartyReference&gt;P2&lt;/ArtistPartyReference&gt;
+        &lt;DisplayArtistRole&gt;FeaturedArtist&lt;/DisplayArtistRole&gt;
+        &lt;SequenceNumber&gt;2&lt;/SequenceNumber&gt;
+      &lt;/DisplayArtist&gt;
+      &lt;LabelName&gt;Nocturnal Recordings&lt;/LabelName&gt;
+      &lt;ReleaseType&gt;Single&lt;/ReleaseType&gt;
+      &lt;CLineText&gt;2024 Nocturnal Recordings&lt;/CLineText&gt;
+      &lt;OriginalReleaseDate&gt;2024-06-15&lt;/OriginalReleaseDate&gt;
+    &lt;/Release&gt;
+  &lt;/ReleaseList&gt;
+
+  &lt;DealList&gt;
+    &lt;ReleaseDeal&gt;
+      &lt;DealReleaseReference&gt;R0&lt;/DealReleaseReference&gt;
+      &lt;Deal&gt;
+        &lt;DealTerms&gt;
+          &lt;CommercialModelType&gt;AdvertisementSupportedModel&lt;/CommercialModelType&gt;
+          &lt;CommercialModelType&gt;SubscriptionModel&lt;/CommercialModelType&gt;
+          &lt;UseType&gt;Stream&lt;/UseType&gt;
+          &lt;UseType&gt;ConditionalDownload&lt;/UseType&gt;
+          &lt;TerritoryCode&gt;Worldwide&lt;/TerritoryCode&gt;
+          &lt;ValidityPeriod&gt;&lt;StartDate&gt;2024-06-15&lt;/StartDate&gt;&lt;/ValidityPeriod&gt;
+        &lt;/DealTerms&gt;
+      &lt;/Deal&gt;
+    &lt;/ReleaseDeal&gt;
+  &lt;/DealList&gt;
+&lt;/ern:NewReleaseMessage&gt;</code></pre>
+</div></div></div></div>
+</details>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>release.csv</code> - CSV metadata package</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">CSV</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="release.csv"><code>upc,isrc,title,artist_display,release_title,release_date,audio_object_key,artwork_object_key,territories,language_code
+5099987654321,GBDUW2400123,Midnight Echo,Aurora,Midnight Echo,2024-06-15,GBDUW2400123.wav,5099987654321_front.jpg,NG|GH,en
+5099987654321,GBDUW2400124,Echoes Return,Aurora,Midnight Echo,2024-06-15,GBDUW2400124.wav,5099987654321_front.jpg,NG|GH,en</code></pre>
+</div></div></div></div>
+</details>
+<h3>Album (multi-track)</h3>
+<div class="nj-filelinks"><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/album.json" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>album.json</a><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/album.ern.xml" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>album.ern.xml</a></div>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>album.json</code> - JSON - 3 tracks</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JSON</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="album.json"><code>{
+  &quot;external_ref&quot;: &quot;nocturnal-2024-album-001&quot;,
+  &quot;intent&quot;: &quot;distribute&quot;,
+  &quot;release&quot;: {
+    &quot;title&quot;: &quot;Nocturnal Sessions&quot;,
+    &quot;upc&quot;: &quot;5099987654322&quot;,
+    &quot;release_date&quot;: &quot;2024-09-20&quot;,
+    &quot;release_type&quot;: &quot;album&quot;,
+    &quot;label&quot;: { &quot;name&quot;: &quot;Nocturnal Recordings&quot;, &quot;dpid&quot;: &quot;PADPIDA2024123456O&quot; },
+    &quot;genres&quot;: [&quot;Electronic&quot;],
+    &quot;territories&quot;: { &quot;include&quot;: [&quot;Worldwide&quot;], &quot;exclude&quot;: [] },
+    &quot;artwork&quot;: [
+      { &quot;media_ref&quot;: &quot;med_REPLACE_WITH_YOUR_ARTWORK_REF&quot;, &quot;artwork_type&quot;: &quot;FrontCoverImage&quot; }
+    ],
+    &quot;tracks&quot;: [
+      {
+        &quot;isrc&quot;: &quot;GBDUW2400201&quot;, &quot;title&quot;: &quot;Nightfall&quot;, &quot;track_number&quot;: 1, &quot;disc_number&quot;: 1,
+        &quot;duration_seconds&quot;: 201, &quot;language&quot;: &quot;en&quot;, &quot;media_ref&quot;: &quot;med_REPLACE_WITH_TRACK1_REF&quot;,
+        &quot;contributors&quot;: [
+          { &quot;name&quot;: &quot;Jane Composer&quot;, &quot;role&quot;: &quot;Composer&quot;, &quot;ipi&quot;: &quot;00000000250&quot;, &quot;pro&quot;: &quot;ASCAP&quot; },
+          { &quot;name&quot;: &quot;Aurora&quot;, &quot;role&quot;: &quot;MainArtist&quot; }
+        ]
+      },
+      {
+        &quot;isrc&quot;: &quot;GBDUW2400202&quot;, &quot;title&quot;: &quot;Midnight Echo&quot;, &quot;track_number&quot;: 2, &quot;disc_number&quot;: 1,
+        &quot;duration_seconds&quot;: 214, &quot;language&quot;: &quot;en&quot;, &quot;media_ref&quot;: &quot;med_REPLACE_WITH_TRACK2_REF&quot;,
+        &quot;contributors&quot;: [
+          { &quot;name&quot;: &quot;Jane Composer&quot;, &quot;role&quot;: &quot;Composer&quot;, &quot;ipi&quot;: &quot;00000000250&quot;, &quot;pro&quot;: &quot;ASCAP&quot; },
+          { &quot;name&quot;: &quot;Aurora&quot;, &quot;role&quot;: &quot;MainArtist&quot; },
+          { &quot;name&quot;: &quot;Kite&quot;, &quot;role&quot;: &quot;FeaturedArtist&quot; }
+        ]
+      },
+      {
+        &quot;isrc&quot;: &quot;GBDUW2400203&quot;, &quot;title&quot;: &quot;Dawn&quot;, &quot;track_number&quot;: 3, &quot;disc_number&quot;: 1,
+        &quot;duration_seconds&quot;: 188, &quot;language&quot;: &quot;en&quot;, &quot;media_ref&quot;: &quot;med_REPLACE_WITH_TRACK3_REF&quot;,
+        &quot;contributors&quot;: [
+          { &quot;name&quot;: &quot;Jane Composer&quot;, &quot;role&quot;: &quot;Composer&quot;, &quot;ipi&quot;: &quot;00000000250&quot;, &quot;pro&quot;: &quot;ASCAP&quot; },
+          { &quot;name&quot;: &quot;Aurora&quot;, &quot;role&quot;: &quot;MainArtist&quot; }
+        ]
+      }
+    ],
+    &quot;rights&quot;: {
+      &quot;copyright_year&quot;: 2024,
+      &quot;copyright_holder&quot;: &quot;Nocturnal Recordings&quot;,
+      &quot;master_rights_holder&quot;: &quot;Nocturnal Recordings&quot;,
+      &quot;publishing_rights_holder&quot;: &quot;Nocturnal Recordings&quot;,
+      &quot;dpid&quot;: &quot;PADPIDA2024123456O&quot;
+    }
+  }
+}</code></pre>
+</div></div></div></div>
+</details>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>album.ern.xml</code> - ERN 4.3 - one ResourceGroup per track</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">XML</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="album.ern.xml"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;ern:NewReleaseMessage xmlns:ern=&quot;http://ddex.net/xml/ern/43&quot; MessageSchemaVersionId=&quot;ern/43&quot; LanguageAndScriptCode=&quot;en&quot;&gt;
+  &lt;MessageHeader&gt;
+    &lt;MessageId&gt;MSG-NOCTURNAL-ALBUM-001&lt;/MessageId&gt;
+    &lt;MessageSender&gt;
+      &lt;PartyId&gt;PADPIDA2024123456O&lt;/PartyId&gt;
+      &lt;PartyName&gt;&lt;FullName&gt;Nocturnal Recordings&lt;/FullName&gt;&lt;/PartyName&gt;
+    &lt;/MessageSender&gt;
+    &lt;MessageRecipient&gt;&lt;PartyId&gt;PADPIDA2026040104W&lt;/PartyId&gt;&lt;/MessageRecipient&gt;
+    &lt;MessageCreatedDateTime&gt;2024-09-01T09:00:00Z&lt;/MessageCreatedDateTime&gt;
+  &lt;/MessageHeader&gt;
+
+  <span class="tok-c">&lt;!-- Declare the cast once, even for a single artist. --&gt;</span>
+  &lt;PartyList&gt;
+    &lt;Party&gt;
+      &lt;PartyReference&gt;P1&lt;/PartyReference&gt;
+      &lt;PartyName&gt;&lt;FullName&gt;Aurora&lt;/FullName&gt;&lt;/PartyName&gt;
+      &lt;PartyId&gt;PADPIDA2024123456O&lt;/PartyId&gt;
+    &lt;/Party&gt;
+  &lt;/PartyList&gt;
+
+  &lt;ResourceList&gt;
+    &lt;SoundRecording&gt;
+      &lt;SoundRecordingId&gt;&lt;ISRC&gt;GBDUW2400201&lt;/ISRC&gt;&lt;/SoundRecordingId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Nightfall&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;Duration&gt;PT3M21S&lt;/Duration&gt;
+      &lt;DisplayArtistName&gt;Aurora&lt;/DisplayArtistName&gt;
+      <span class="tok-c">&lt;!-- Repeat this block on every SoundRecording, naming whoever performs
+           on that track. A featured guest appears here and nowhere else. --&gt;</span>
+      &lt;DisplayArtist&gt;
+        &lt;ArtistPartyReference&gt;P1&lt;/ArtistPartyReference&gt;
+        &lt;DisplayArtistRole&gt;MainArtist&lt;/DisplayArtistRole&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+      &lt;/DisplayArtist&gt;
+      &lt;TechnicalSoundRecording&gt;&lt;URI&gt;GBDUW2400201.wav&lt;/URI&gt;&lt;/TechnicalSoundRecording&gt;
+      &lt;ResourceGroup&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+        &lt;ResourceGroupContentItem&gt;
+          &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+          &lt;ReleaseResourceReference&gt;A1&lt;/ReleaseResourceReference&gt;
+        &lt;/ResourceGroupContentItem&gt;
+      &lt;/ResourceGroup&gt;
+    &lt;/SoundRecording&gt;
+
+    &lt;SoundRecording&gt;
+      &lt;SoundRecordingId&gt;&lt;ISRC&gt;GBDUW2400202&lt;/ISRC&gt;&lt;/SoundRecordingId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Midnight Echo&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;Duration&gt;PT3M34S&lt;/Duration&gt;
+      &lt;DisplayArtistName&gt;Aurora&lt;/DisplayArtistName&gt;
+      &lt;TechnicalSoundRecording&gt;&lt;URI&gt;GBDUW2400202.wav&lt;/URI&gt;&lt;/TechnicalSoundRecording&gt;
+      &lt;ResourceGroup&gt;
+        &lt;SequenceNumber&gt;2&lt;/SequenceNumber&gt;
+        &lt;ResourceGroupContentItem&gt;
+          &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+          &lt;ReleaseResourceReference&gt;A2&lt;/ReleaseResourceReference&gt;
+        &lt;/ResourceGroupContentItem&gt;
+      &lt;/ResourceGroup&gt;
+    &lt;/SoundRecording&gt;
+
+    &lt;SoundRecording&gt;
+      &lt;SoundRecordingId&gt;&lt;ISRC&gt;GBDUW2400203&lt;/ISRC&gt;&lt;/SoundRecordingId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Dawn&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;Duration&gt;PT3M08S&lt;/Duration&gt;
+      &lt;DisplayArtistName&gt;Aurora&lt;/DisplayArtistName&gt;
+      &lt;TechnicalSoundRecording&gt;&lt;URI&gt;GBDUW2400203.wav&lt;/URI&gt;&lt;/TechnicalSoundRecording&gt;
+      &lt;ResourceGroup&gt;
+        &lt;SequenceNumber&gt;3&lt;/SequenceNumber&gt;
+        &lt;ResourceGroupContentItem&gt;
+          &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+          &lt;ReleaseResourceReference&gt;A3&lt;/ReleaseResourceReference&gt;
+        &lt;/ResourceGroupContentItem&gt;
+      &lt;/ResourceGroup&gt;
+    &lt;/SoundRecording&gt;
+
+    &lt;Image&gt;
+      &lt;ImageType&gt;FrontCoverImage&lt;/ImageType&gt;
+      &lt;URI&gt;5099987654322_front.jpg&lt;/URI&gt;
+    &lt;/Image&gt;
+  &lt;/ResourceList&gt;
+
+  &lt;ReleaseList&gt;
+    &lt;Release&gt;
+      &lt;ReleaseReference&gt;R0&lt;/ReleaseReference&gt;
+      &lt;ReleaseId&gt;&lt;ICPN&gt;5099987654322&lt;/ICPN&gt;&lt;/ReleaseId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Nocturnal Sessions&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;DisplayArtistName&gt;Aurora&lt;/DisplayArtistName&gt;
+      &lt;DisplayArtist&gt;
+        &lt;ArtistPartyReference&gt;P1&lt;/ArtistPartyReference&gt;
+        &lt;DisplayArtistRole&gt;MainArtist&lt;/DisplayArtistRole&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+      &lt;/DisplayArtist&gt;
+      &lt;LabelName&gt;Nocturnal Recordings&lt;/LabelName&gt;
+      &lt;ReleaseType&gt;Album&lt;/ReleaseType&gt;
+      &lt;CLineText&gt;2024 Nocturnal Recordings&lt;/CLineText&gt;
+      &lt;OriginalReleaseDate&gt;2024-09-20&lt;/OriginalReleaseDate&gt;
+    &lt;/Release&gt;
+  &lt;/ReleaseList&gt;
+
+  &lt;DealList&gt;
+    &lt;ReleaseDeal&gt;
+      &lt;DealReleaseReference&gt;R0&lt;/DealReleaseReference&gt;
+      &lt;Deal&gt;
+        &lt;DealTerms&gt;
+          &lt;CommercialModelType&gt;AdvertisementSupportedModel&lt;/CommercialModelType&gt;
+          &lt;CommercialModelType&gt;SubscriptionModel&lt;/CommercialModelType&gt;
+          &lt;UseType&gt;Stream&lt;/UseType&gt;
+          &lt;UseType&gt;ConditionalDownload&lt;/UseType&gt;
+          &lt;TerritoryCode&gt;Worldwide&lt;/TerritoryCode&gt;
+          &lt;ValidityPeriod&gt;&lt;StartDate&gt;2024-09-20&lt;/StartDate&gt;&lt;/ValidityPeriod&gt;
+        &lt;/DealTerms&gt;
+      &lt;/Deal&gt;
+    &lt;/ReleaseDeal&gt;
+  &lt;/DealList&gt;
+&lt;/ern:NewReleaseMessage&gt;</code></pre>
+</div></div></div></div>
+</details>
+<h3>Update & takedown</h3>
+<div class="nj-filelinks"><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/update.json" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>update.json</a><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/release.update.ern.xml" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>release.update.ern.xml</a><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/takedown.json" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>takedown.json</a><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/release.takedown.ern.xml" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>release.takedown.ern.xml</a></div>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>update.json</code> - JSON metadata update (intent=update)</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JSON</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="update.json"><code>{
+  &quot;external_ref&quot;: &quot;nocturnal-2024-001-v2&quot;,
+  &quot;intent&quot;: &quot;update&quot;,
+  &quot;release&quot;: {
+    &quot;title&quot;: &quot;Midnight Echo (Remastered)&quot;,
+    &quot;upc&quot;: &quot;5099987654321&quot;,
+    &quot;release_date&quot;: &quot;2024-06-15&quot;,
+    &quot;genres&quot;: [&quot;Electronic&quot;, &quot;Ambient&quot;],
+    &quot;tracks&quot;: [
+      {
+        &quot;isrc&quot;: &quot;GBDUW2400123&quot;,
+        &quot;title&quot;: &quot;Midnight Echo (Remastered)&quot;,
+        &quot;duration_seconds&quot;: 214,
+        &quot;language&quot;: &quot;en&quot;,
+        &quot;contributors&quot;: [
+          { &quot;name&quot;: &quot;Jane Composer&quot;, &quot;role&quot;: &quot;Composer&quot;, &quot;ipi&quot;: &quot;00000000250&quot;, &quot;pro&quot;: &quot;ASCAP&quot; },
+          { &quot;name&quot;: &quot;Aurora&quot;, &quot;role&quot;: &quot;MainArtist&quot; }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+</div></div></div></div>
+</details>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>release.update.ern.xml</code> - ERN metadata update</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">XML</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="release.update.ern.xml"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;ern:NewReleaseMessage xmlns:ern=&quot;http://ddex.net/xml/ern/43&quot; MessageSchemaVersionId=&quot;ern/43&quot; LanguageAndScriptCode=&quot;en&quot;&gt;
+  &lt;MessageHeader&gt;
+    &lt;MessageId&gt;MSG-NOCTURNAL-UPDATE-001&lt;/MessageId&gt;
+    &lt;MessageSender&gt;
+      &lt;PartyId&gt;PADPIDA2024123456O&lt;/PartyId&gt;
+      &lt;PartyName&gt;&lt;FullName&gt;Nocturnal Recordings&lt;/FullName&gt;&lt;/PartyName&gt;
+    &lt;/MessageSender&gt;
+    &lt;MessageRecipient&gt;&lt;PartyId&gt;PADPIDA2026040104W&lt;/PartyId&gt;&lt;/MessageRecipient&gt;
+    &lt;MessageCreatedDateTime&gt;2024-06-20T10:00:00Z&lt;/MessageCreatedDateTime&gt;
+  &lt;/MessageHeader&gt;
+
+  <span class="tok-c">&lt;!-- UpdateIndicator flags this as a metadata correction to an already-delivered release --&gt;</span>
+  &lt;UpdateIndicator&gt;MetadataUpdate&lt;/UpdateIndicator&gt;
+
+  &lt;ResourceList&gt;
+    &lt;SoundRecording&gt;
+      &lt;SoundRecordingId&gt;&lt;ISRC&gt;GBDUW2400123&lt;/ISRC&gt;&lt;/SoundRecordingId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Midnight Echo (Remastered)&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;Duration&gt;PT3M34S&lt;/Duration&gt;
+      &lt;DisplayArtistName&gt;Aurora&lt;/DisplayArtistName&gt;
+      &lt;ResourceGroup&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+        &lt;ResourceGroupContentItem&gt;
+          &lt;ReleaseResourceReference&gt;A1&lt;/ReleaseResourceReference&gt;
+        &lt;/ResourceGroupContentItem&gt;
+      &lt;/ResourceGroup&gt;
+    &lt;/SoundRecording&gt;
+  &lt;/ResourceList&gt;
+
+  &lt;ReleaseList&gt;
+    &lt;Release&gt;
+      &lt;ReleaseReference&gt;R0&lt;/ReleaseReference&gt;
+      &lt;ReleaseId&gt;&lt;ICPN&gt;5099987654321&lt;/ICPN&gt;&lt;/ReleaseId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Midnight Echo (Remastered)&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;DisplayArtistName&gt;Aurora&lt;/DisplayArtistName&gt;
+      &lt;ReleaseType&gt;Single&lt;/ReleaseType&gt;
+    &lt;/Release&gt;
+  &lt;/ReleaseList&gt;
+&lt;/ern:NewReleaseMessage&gt;</code></pre>
+</div></div></div></div>
+</details>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>takedown.json</code> - JSON takedown (intent=takedown)</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JSON</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="takedown.json"><code>{
+  &quot;external_ref&quot;: &quot;nocturnal-2024-001-takedown&quot;,
+  &quot;intent&quot;: &quot;takedown&quot;,
+  &quot;release&quot;: {
+    &quot;title&quot;: &quot;Midnight Echo&quot;,
+    &quot;upc&quot;: &quot;5099987654321&quot;,
+    &quot;tracks&quot;: [
+      { &quot;isrc&quot;: &quot;GBDUW2400123&quot; }
+    ]
+  }
+}</code></pre>
+</div></div></div></div>
+</details>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>release.takedown.ern.xml</code> - ERN takedown</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">XML</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="release.takedown.ern.xml"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;ern:NewReleaseMessage xmlns:ern=&quot;http://ddex.net/xml/ern/43&quot; MessageSchemaVersionId=&quot;ern/43&quot; LanguageAndScriptCode=&quot;en&quot;&gt;
+  &lt;MessageHeader&gt;
+    &lt;MessageId&gt;MSG-NOCTURNAL-TAKEDOWN-001&lt;/MessageId&gt;
+    &lt;MessageSender&gt;
+      &lt;PartyId&gt;PADPIDA2024123456O&lt;/PartyId&gt;
+      &lt;PartyName&gt;&lt;FullName&gt;Nocturnal Recordings&lt;/FullName&gt;&lt;/PartyName&gt;
+    &lt;/MessageSender&gt;
+    &lt;MessageRecipient&gt;&lt;PartyId&gt;PADPIDA2026040104W&lt;/PartyId&gt;&lt;/MessageRecipient&gt;
+    &lt;MessageCreatedDateTime&gt;2024-07-01T10:00:00Z&lt;/MessageCreatedDateTime&gt;
+  &lt;/MessageHeader&gt;
+
+  <span class="tok-c">&lt;!-- TakeDown removes the release from distribution --&gt;</span>
+  &lt;TakeDown&gt;true&lt;/TakeDown&gt;
+
+  &lt;ResourceList&gt;
+    &lt;SoundRecording&gt;
+      &lt;SoundRecordingId&gt;&lt;ISRC&gt;GBDUW2400123&lt;/ISRC&gt;&lt;/SoundRecordingId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Midnight Echo&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;ResourceGroup&gt;
+        &lt;SequenceNumber&gt;1&lt;/SequenceNumber&gt;
+        &lt;ResourceGroupContentItem&gt;
+          &lt;ReleaseResourceReference&gt;A1&lt;/ReleaseResourceReference&gt;
+        &lt;/ResourceGroupContentItem&gt;
+      &lt;/ResourceGroup&gt;
+    &lt;/SoundRecording&gt;
+  &lt;/ResourceList&gt;
+
+  &lt;ReleaseList&gt;
+    &lt;Release&gt;
+      &lt;ReleaseReference&gt;R0&lt;/ReleaseReference&gt;
+      &lt;ReleaseId&gt;&lt;ICPN&gt;5099987654321&lt;/ICPN&gt;&lt;/ReleaseId&gt;
+      &lt;ReferenceTitle&gt;&lt;TitleText&gt;Midnight Echo&lt;/TitleText&gt;&lt;/ReferenceTitle&gt;
+      &lt;DisplayArtistName&gt;Aurora&lt;/DisplayArtistName&gt;
+    &lt;/Release&gt;
+  &lt;/ReleaseList&gt;
+&lt;/ern:NewReleaseMessage&gt;</code></pre>
+</div></div></div></div>
+</details>
+<h3>Webhook payloads</h3>
+<div class="nj-filelinks"><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/webhook-events.json" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>webhook-events.json</a></div>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>webhook-events.json</code> - Example body for each event + headers</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JSON</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="webhook-events.json"><code>{
+  &quot;_comment&quot;: &quot;Reference only. StreamPay POSTs one JSON body per event to your registered https endpoint. Verify the signature before trusting it.&quot;,
+  &quot;_headers&quot;: {
+    &quot;Content-Type&quot;: &quot;application/json&quot;,
+    &quot;X-Webhook-Event&quot;: &quot;submission.published&quot;,
+    &quot;X-Webhook-Signature&quot;: &quot;sha256=&lt;hex HMAC-SHA256 of the raw request body, keyed with your webhook secret&gt;&quot;,
+    &quot;X-Idempotency-Key&quot;: &quot;&lt;uuid - store it and ignore replays&gt;&quot;
+  },
+  &quot;examples&quot;: {
+    &quot;submission.validated&quot;: {
+      &quot;event&quot;: &quot;submission.validated&quot;,
+      &quot;submission_id&quot;: 123,
+      &quot;external_ref&quot;: &quot;nocturnal-2024-001&quot;,
+      &quot;status&quot;: &quot;validated&quot;,
+      &quot;apply_state&quot;: &quot;pending&quot;,
+      &quot;timestamp&quot;: &quot;2024-06-01T12:00:05Z&quot;
+    },
+    &quot;submission.published&quot;: {
+      &quot;event&quot;: &quot;submission.published&quot;,
+      &quot;submission_id&quot;: 123,
+      &quot;external_ref&quot;: &quot;nocturnal-2024-001&quot;,
+      &quot;status&quot;: &quot;published&quot;,
+      &quot;apply_state&quot;: &quot;pending&quot;,
+      &quot;timestamp&quot;: &quot;2024-06-01T12:00:18Z&quot;
+    },
+    &quot;submission.failed&quot;: {
+      &quot;event&quot;: &quot;submission.failed&quot;,
+      &quot;submission_id&quot;: 124,
+      &quot;external_ref&quot;: &quot;nocturnal-2024-002&quot;,
+      &quot;status&quot;: &quot;failed&quot;,
+      &quot;apply_state&quot;: &quot;pending&quot;,
+      &quot;timestamp&quot;: &quot;2024-06-01T12:01:02Z&quot;
+    },
+    &quot;submission.apply_state_changed&quot;: {
+      &quot;event&quot;: &quot;submission.apply_state_changed&quot;,
+      &quot;submission_id&quot;: 123,
+      &quot;external_ref&quot;: &quot;nocturnal-2024-001&quot;,
+      &quot;status&quot;: &quot;published&quot;,
+      &quot;apply_state&quot;: &quot;applied&quot;,
+      &quot;timestamp&quot;: &quot;2024-06-01T12:31:44Z&quot;
+    }
+  }
+}</code></pre>
+</div></div></div></div>
+</details>
+<h3>Tools</h3>
+<div class="nj-filelinks"><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/release.schema.json" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>release.schema.json</a><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/submit.sh" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>submit.sh</a></div>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>release.schema.json</code> - JSON Schema (draft-07) - validate locally</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JSON</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="release.schema.json"><code>{
+  &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;,
+  &quot;$id&quot;: &quot;https://ingestion.njoyy.streampay.cloud/samples/release.schema.json&quot;,
+  &quot;title&quot;: &quot;StreamPay v2 release submission&quot;,
+  &quot;description&quot;: &quot;Schema for the POST /v2/releases JSON body. Validate locally before sending.&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;release&quot;],
+  &quot;properties&quot;: {
+    &quot;external_ref&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Idempotency key; append -v2, -v3 to redeliver.&quot; },
+    &quot;intent&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [&quot;distribute&quot;, &quot;validate_only&quot;, &quot;update&quot;, &quot;redeliver&quot;, &quot;takedown&quot;],
+      &quot;default&quot;: &quot;distribute&quot;
+    },
+    &quot;release&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;required&quot;: [&quot;title&quot;, &quot;tracks&quot;],
+      &quot;properties&quot;: {
+        &quot;title&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;minLength&quot;: 1 },
+        &quot;upc&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;UPC (12) or EAN (13) barcode.&quot; },
+        &quot;ean&quot;: { &quot;type&quot;: &quot;string&quot; },
+        &quot;release_date&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;date&quot; },
+        &quot;release_type&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;single&quot;, &quot;ep&quot;, &quot;album&quot;, &quot;compilation&quot;] },
+        &quot;label&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: { &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; }, &quot;dpid&quot;: { &quot;type&quot;: &quot;string&quot; } }
+        },
+        &quot;genres&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;string&quot; } },
+        &quot;territories&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;include&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;string&quot; } },
+            &quot;exclude&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;string&quot; } }
+          }
+        },
+        &quot;artwork&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;media_ref&quot;: { &quot;type&quot;: &quot;string&quot; },
+              &quot;artwork_type&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;default&quot;: &quot;FrontCoverImage&quot; },
+              &quot;md5_checksum&quot;: { &quot;type&quot;: &quot;string&quot; },
+              &quot;sha256_checksum&quot;: { &quot;type&quot;: &quot;string&quot; }
+            }
+          }
+        },
+        &quot;tracks&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;minItems&quot;: 1,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;required&quot;: [&quot;isrc&quot;],
+            &quot;properties&quot;: {
+              &quot;isrc&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;pattern&quot;: &quot;^[A-Za-z0-9]{12}$&quot; },
+              &quot;title&quot;: { &quot;type&quot;: &quot;string&quot; },
+              &quot;track_number&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 1 },
+              &quot;disc_number&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 1 },
+              &quot;duration_seconds&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 0 },
+              &quot;parental_advisory&quot;: { &quot;type&quot;: &quot;boolean&quot; },
+              &quot;language&quot;: { &quot;type&quot;: &quot;string&quot; },
+              &quot;media_ref&quot;: { &quot;type&quot;: &quot;string&quot; },
+              &quot;contributors&quot;: {
+                &quot;type&quot;: &quot;array&quot;,
+                &quot;items&quot;: {
+                  &quot;type&quot;: &quot;object&quot;,
+                  &quot;required&quot;: [&quot;name&quot;, &quot;role&quot;],
+                  &quot;properties&quot;: {
+                    &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; },
+                    &quot;role&quot;: {
+                      &quot;type&quot;: &quot;string&quot;,
+                      &quot;enum&quot;: [&quot;Composer&quot;, &quot;Lyricist&quot;, &quot;Producer&quot;, &quot;MainArtist&quot;, &quot;FeaturedArtist&quot;, &quot;MusicPublisher&quot;, &quot;RightsController&quot;, &quot;AssociatedPerformer&quot;]
+                    },
+                    &quot;ipi&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Required for Composer and Lyricist.&quot; },
+                    &quot;pro&quot;: { &quot;type&quot;: &quot;string&quot; },
+                    &quot;dpid&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Required for MusicPublisher and RightsController.&quot; }
+                  }
+                }
+              }
+            }
+          }
+        },
+        &quot;rights&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;copyright_year&quot;: { &quot;type&quot;: &quot;integer&quot; },
+            &quot;copyright_holder&quot;: { &quot;type&quot;: &quot;string&quot; },
+            &quot;master_rights_holder&quot;: { &quot;type&quot;: &quot;string&quot; },
+            &quot;publishing_rights_holder&quot;: { &quot;type&quot;: &quot;string&quot; },
+            &quot;dpid&quot;: { &quot;type&quot;: &quot;string&quot; },
+            &quot;territory_overrides&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;territory&quot;: { &quot;type&quot;: &quot;string&quot; },
+                  &quot;publishing_rights_holder&quot;: { &quot;type&quot;: &quot;string&quot; },
+                  &quot;dpid&quot;: { &quot;type&quot;: &quot;string&quot; }
+                }
+              }
+            }
+          }
+        },
+        &quot;deals&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;DDEX deal terms. Omitted on distribute → standard njoyy default grant.&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;commercial_model_types&quot;: {
+                &quot;type&quot;: &quot;array&quot;,
+                &quot;items&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;AdvertisementSupportedModel&quot;, &quot;SubscriptionModel&quot;] }
+              },
+              &quot;use_types&quot;: {
+                &quot;type&quot;: &quot;array&quot;,
+                &quot;items&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;Stream&quot;, &quot;OnDemandStream&quot;, &quot;ConditionalDownload&quot;] }
+              },
+              &quot;territory&quot;: { &quot;type&quot;: &quot;string&quot; },
+              &quot;starts_at&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;date&quot; },
+              &quot;ends_at&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;date&quot; }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+</div></div></div></div>
+</details>
+<details class="nj-disclosure nj-glass nj-glass--card">
+  <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>submit.sh</code> - End-to-end shell script (token -> poll)</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="submit.sh"><code>#!/usr/bin/env bash
+<span class="tok-c"># StreamPay v2 - end-to-end single-track release (OAuth -&gt; presign -&gt; upload -&gt; submit -&gt; poll).</span>
+<span class="tok-c"># Requires: bash, curl, jq. Usage: BASE=... CLIENT_ID=... CLIENT_SECRET=... ./submit.sh track.wav cover.jpg</span>
+set -euo pipefail
+
+BASE=&quot;${BASE:-https://ingestion.njoyy.streampay.cloud}&quot;
+: &quot;${CLIENT_ID:?set CLIENT_ID}&quot; &quot;${CLIENT_SECRET:?set CLIENT_SECRET}&quot;
+AUDIO=&quot;${1:?usage: submit.sh &lt;audio.wav&gt; &lt;cover.jpg&gt;}&quot;
+ART=&quot;${2:?usage: submit.sh &lt;audio.wav&gt; &lt;cover.jpg&gt;}&quot;
+ISRC=&quot;${ISRC:-GBDUW2400123}&quot;
+UPC=&quot;${UPC:-5099987654321}&quot;
+
+echo &quot;1/5 authenticate&quot;
+TOKEN=$(curl -fsS -X POST &quot;$BASE/oauth/token&quot; \
+  -d grant_type=client_credentials -d client_id=&quot;$CLIENT_ID&quot; -d client_secret=&quot;$CLIENT_SECRET&quot; \
+  -d scope=&quot;distribution:write&quot; | jq -r .access_token)
+
+presign() { <span class="tok-c"># $1=file $2=content_type [$3=artwork_type]</span>
+  local md5 sha size body
+  md5=$( (md5sum &quot;$1&quot; 2&gt;/dev/null || md5 -q &quot;$1&quot;) | awk &#x27;{print $1}&#x27;)
+  sha=$( (sha256sum &quot;$1&quot; 2&gt;/dev/null || shasum -a 256 &quot;$1&quot;) | awk &#x27;{print $1}&#x27;)
+  size=$(stat -f%z &quot;$1&quot; 2&gt;/dev/null || stat -c%s &quot;$1&quot; 2&gt;/dev/null || wc -c &lt; &quot;$1&quot; | tr -d &#x27;[:space:]&#x27;)
+  body=$(jq -n --arg f &quot;$(basename &quot;$1&quot;)&quot; --arg ct &quot;$2&quot; --arg at &quot;${3:-}&quot; \
+    --arg md5 &quot;$md5&quot; --arg sha &quot;$sha&quot; --argjson size &quot;$size&quot; \
+    &#x27;{filename:$f, content_type:$ct, size_bytes:$size, md5_checksum:$md5, sha256_checksum:$sha}
+     + (if $at==&quot;&quot; then {} else {artwork_type:$at} end)&#x27;)
+  curl -fsS -X POST &quot;$BASE/v2/media/presign&quot; -H &quot;Authorization: Bearer $TOKEN&quot; \
+    -H &#x27;content-type: application/json&#x27; -d &quot;$body&quot;
+}
+
+echo &quot;2/5 presign + upload audio&quot;
+A=$(presign &quot;$AUDIO&quot; audio/wav); AUDIO_URL=$(jq -r .data.upload_url &lt;&lt;&lt;&quot;$A&quot;); AUDIO_REF=$(jq -r .data.media_ref &lt;&lt;&lt;&quot;$A&quot;)
+curl -fsS -X PUT --upload-file &quot;$AUDIO&quot; &quot;$AUDIO_URL&quot;
+
+echo &quot;3/5 presign + upload artwork&quot;
+I=$(presign &quot;$ART&quot; image/jpeg FrontCoverImage); ART_URL=$(jq -r .data.upload_url &lt;&lt;&lt;&quot;$I&quot;); ART_REF=$(jq -r .data.media_ref &lt;&lt;&lt;&quot;$I&quot;)
+curl -fsS -X PUT --upload-file &quot;$ART&quot; &quot;$ART_URL&quot;
+
+echo &quot;4/5 submit release&quot;
+SUB=$(curl -fsS -X POST &quot;$BASE/v2/releases&quot; -H &quot;Authorization: Bearer $TOKEN&quot; \
+  -H &#x27;content-type: application/json&#x27; -d &quot;$(jq -n \
+    --arg ref &quot;cli-$(date +%s)&quot; --arg isrc &quot;$ISRC&quot; --arg upc &quot;$UPC&quot; --arg a &quot;$AUDIO_REF&quot; --arg art &quot;$ART_REF&quot; &#x27;{
+      external_ref:$ref, intent:&quot;distribute&quot;,
+      release:{ title:&quot;Midnight Echo&quot;, upc:$upc, release_date:&quot;2024-06-15&quot;, release_type:&quot;single&quot;,
+        territories:{include:[&quot;Worldwide&quot;],exclude:[]},
+        artwork:[{media_ref:$art, artwork_type:&quot;FrontCoverImage&quot;}],
+        tracks:[{isrc:$isrc, title:&quot;Midnight Echo&quot;, duration_seconds:214, media_ref:$a,
+          contributors:[{name:&quot;Jane Composer&quot;,role:&quot;Composer&quot;,ipi:&quot;00000000250&quot;,pro:&quot;ASCAP&quot;},{name:&quot;Aurora&quot;,role:&quot;MainArtist&quot;}]}],
+        rights:{copyright_year:2024, copyright_holder:&quot;Nocturnal Recordings&quot;} } }&#x27;)&quot;)
+ID=$(jq -r &#x27;.data.job_id // .data.object_key // &quot;unknown&quot;&#x27; &lt;&lt;&lt;&quot;$SUB&quot;)
+echo &quot;   accepted: $SUB&quot;
+
+echo &quot;5/5 poll status (list newest)&quot;
+curl -fsS &quot;$BASE/v2/releases?per_page=1&quot; -H &quot;Authorization: Bearer $TOKEN&quot; | jq &#x27;.data[0] | {id, status, apply_state}&#x27;
+echo &quot;done. Re-check availability later: GET $BASE/v2/releases/&lt;id&gt;/availability&quot;</code></pre>
+</div></div></div></div>
+</details>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#deals" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Deal terms</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#json" rel="next">
+      <span class="nj-pager__dir">Next step · Deliver<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">JSON API</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="json" data-group="deliver" aria-labelledby="json-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">3 · Deliver</span>
+    <h2 id="json-h" tabindex="-1">Deliver via the JSON API <span class="nj-tag nj-tag--accent">Recommended</span><a class="nj-anchor" href="#json" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#auth"><span class="nj-prereq__n" aria-hidden="true">1</span>Authenticate (OAuth 2.0)</a><a class="nj-prereq" href="#media"><span class="nj-prereq__n" aria-hidden="true">2</span>Audio &amp; artwork rules</a><a class="nj-prereq" href="#formats"><span class="nj-prereq__n" aria-hidden="true">2</span>Formats</a><a class="nj-prereq" href="#rules"><span class="nj-prereq__n" aria-hidden="true">2</span>Delivery rules</a></nav>
+  </header>
+<p>The recommended flow. Three steps: presign &amp; upload each asset, submit the release JSON, track status.</p>
+
+<h3>Step 1 - presign &amp; upload each asset (audio, artwork)</h3>
+<p>For every file, request a presigned URL (declare the checksums StreamPay will verify), PUT the bytes straight to storage, and keep the returned <code>media_ref</code>.</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code><span class="tok-c"># a) presign - declare md5 + sha256 (computed BEFORE upload) and size</span>
+curl -XPOST $BASE/v2/media/presign -H "Authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d '{
+    "filename":"GBDUW2400123.wav", "content_type":"audio/wav",
+    "size_bytes":157286400,
+    "md5_checksum":"d41d8cd98f00b204e9800998ecf8427e",
+    "sha256_checksum":"e3b0c44298fc1c149afbf4c8996fb924…"
+  }'
+<span class="tok-c"># → { "data": { "upload_url":"…", "media_ref":"med_…", "expires_at":"…" } }</span>
+
+<span class="tok-c"># b) PUT the file to the returned URL (no extra headers; URL expires in ~15 min)</span>
+curl -X PUT --upload-file GBDUW2400123.wav "&lt;upload_url&gt;"</code></pre>
+</div>
+<p>Repeat for artwork (set <code>"artwork_type":"FrontCoverImage"</code>). Uploaded files are checksum-verified when you submit the release.</p>
+
+<h3>Step 2 - submit the release</h3>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code>curl -XPOST $BASE/v2/releases -H "Authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d '{
+    "external_ref":"my-label-2024-001",
+    "intent":"distribute",
+    "release":{
+      "title":"Midnight Echo", "upc":"5099987654321",
+      "release_date":"2024-06-15", "release_type":"single",
+      "genres":["Electronic"],
+      "territories":{ "include":["Worldwide"], "exclude":["CN","KP"] },
+      "artwork":[{ "media_ref":"med_art_1", "artwork_type":"FrontCoverImage" }],
+      "tracks":[{
+        "isrc":"GBDUW2400123", "title":"Midnight Echo",
+        "duration_seconds":214, "media_ref":"med_audio_1",
+        "contributors":[
+          { "name":"Jane Composer","role":"Composer","ipi":"00000000250","pro":"ASCAP" },
+          { "name":"Jane Composer","role":"MainArtist" }
+        ]
+      }],
+      "rights":{ "copyright_year":2024, "copyright_holder":"Nocturnal Recordings" }
+    }
+  }'
+<span class="tok-c"># → 202 { "data": { "accepted": true, "job_id": "…", "object_key": "…" } }</span></code></pre>
+</div>
+<div class="nj-callout" role="note">Use <code>"intent":"validate_only"</code> to run every check <strong>without publishing</strong> - safe for CI. It returns <code>{ "valid": true }</code> (or a <code>400</code> with the error list) and creates nothing. Works for JSON <em>and</em> for an uploaded ERN/CSV <code>object_key</code> (see below).</div>
+
+<h3>Step 3 - track status</h3>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code>curl $BASE/v2/releases -H "Authorization: Bearer $TOKEN"          <span class="tok-c"># list (filterable)</span>
+curl $BASE/v2/releases/&lt;id&gt; -H "Authorization: Bearer $TOKEN"      <span class="tok-c"># one submission</span></code></pre>
+</div>
+<p>Or register a <a href="#webhooks">webhook</a> and skip polling. A release is fully live only when <code>status=published</code> <em>and</em> <code>apply_state=applied</code> - see <a href="#lifecycle">lifecycle</a>.</p>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#samples" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Sample files</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#ernapi" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">ERN XML / CSV (API)</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="ernapi" data-group="deliver" aria-labelledby="ernapi-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">3 · Deliver</span>
+    <h2 id="ernapi-h" tabindex="-1">Deliver ERN XML / CSV over the API<a class="nj-anchor" href="#ernapi" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#auth"><span class="nj-prereq__n" aria-hidden="true">1</span>Authenticate (OAuth 2.0)</a><a class="nj-prereq" href="#json"><span class="nj-prereq__n" aria-hidden="true">3</span>JSON API</a><a class="nj-prereq" href="#formats"><span class="nj-prereq__n" aria-hidden="true">2</span>Formats</a><a class="nj-prereq" href="#artists"><span class="nj-prereq__n" aria-hidden="true">2</span>Artists &amp; parties</a><a class="nj-prereq" href="#deals"><span class="nj-prereq__n" aria-hidden="true">2</span>Deal terms</a></nav>
+  </header>
+<p>If you deliver DDEX ERN 4.3 XML (or a CSV metadata package) instead of JSON: presign &amp; upload your assets and the ERN/CSV file (Step 1 above, using its filename), then submit the ERN/CSV object key.</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code>curl -XPOST $BASE/v2/releases -H "Authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d '{"object_key":"ingest/&lt;id&gt;/uploads/…release.xml"}'
+<span class="tok-c"># → 202 { "data": { "accepted": true, "job_id": "…" } }</span></code></pre>
+</div>
+<p>You may submit only an <code>.xml</code>, <code>.csv</code> or <code>.json</code> key, under your own prefix. See <a href="#formats">formats</a>.</p>
+<p>To <strong>dry-run an ERN/CSV</strong>, add <code>"intent":"validate_only"</code> alongside the <code>object_key</code>. We parse and validate the uploaded file (ERN version + ResourceGroup, UPC, metadata) and return <code>{ "valid": true }</code> or a <code>400</code> with the errors - nothing is published:</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code>curl -XPOST $BASE/v2/releases -H "Authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"intent":"validate_only","object_key":"ingest/&lt;id&gt;/uploads/…release.xml"}'</code></pre>
+</div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#json" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">JSON API</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#sftp" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">SFTP</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="sftp" data-group="deliver" aria-labelledby="sftp-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">3 · Deliver</span>
+    <h2 id="sftp-h" tabindex="-1">Deliver via SFTP<a class="nj-anchor" href="#sftp" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#credentials"><span class="nj-prereq__n" aria-hidden="true">1</span>Credentials</a><a class="nj-prereq" href="#formats"><span class="nj-prereq__n" aria-hidden="true">2</span>Formats</a><a class="nj-prereq" href="#rules"><span class="nj-prereq__n" aria-hidden="true">2</span>Delivery rules</a></nav>
+  </header>
+<p>Best for automated or bulk delivery. Upload your whole package (ERN/CSV + assets) to your SFTP folder - StreamPay is notified automatically and runs it through the same pipeline. No tokens or curl.</p>
+<h3>One-time setup</h3>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code>ssh-keygen -t ed25519 -f ~/.ssh/streampay-sftp -N ""
+cat ~/.ssh/streampay-sftp.pub      <span class="tok-c"># send this line to StreamPay</span></code></pre>
+</div>
+<h3>Upload</h3>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code>sftp -i ~/.ssh/streampay-sftp -P 2022 &lt;your-code&gt;@&lt;sftp-host&gt;
+sftp&gt; put GBDUW2400123.wav
+sftp&gt; put 5099987654321_front.jpg
+sftp&gt; put release.xml       <span class="tok-c"># upload the ERN/CSV LAST - it triggers processing</span>
+sftp&gt; bye</code></pre>
+</div>
+<div class="nj-callout nj-callout--warn" role="note"><span class="nj-visually-hidden">Warning: </span>Upload asset files <strong>first</strong> and the ERN/CSV <strong>last</strong> - the ERN upload starts processing and must be able to resolve the assets it references. Your account is scoped to your own folder.</div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#ernapi" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">ERN XML / CSV (API)</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#lifecycle" rel="next">
+      <span class="nj-pager__dir">Next step · Track & manage<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Submission lifecycle</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="lifecycle" data-group="track" aria-labelledby="lifecycle-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">4 · Track & manage</span>
+    <h2 id="lifecycle-h" tabindex="-1">Submission lifecycle<a class="nj-anchor" href="#lifecycle" aria-label="Link to this section">#</a></h2>
+  </header>
+<p>Two dimensions: <strong>status</strong> (StreamPay-side validation &amp; publish) and <strong>apply_state</strong> (core catalog write). A release is live only when <strong>both</strong> are terminal-good.</p>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="status Meaning">
+<table class="nj-table">
+<thead><tr><th>status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="nj-pill">validated</span></td><td>Parsed and all checks passed; queued to publish.</td></tr>
+<tr><td><span class="nj-pill">publishing</span></td><td>Signing &amp; writing the package for the core to pull.</td></tr>
+<tr><td><span class="nj-pill">published</span> <span class="nj-badge nj-badge--success">done</span></td><td>Handed to the StreamPay core for catalog ingestion.</td></tr>
+<tr><td><span class="nj-pill">withdrawn</span></td><td>A takedown was processed.</td></tr>
+<tr><td><span class="nj-pill">failed</span> <span class="nj-badge nj-badge--attention">action</span></td><td>Validation or publish error - see <a href="#errors">errors</a>, fix, resubmit with a new <code>external_<wbr>ref</code>.</td></tr>
+</tbody>
+</table></div>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="apply_state Meaning">
+<table class="nj-table">
+<thead><tr><th>apply_state</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="nj-pill">pending</span> / <span class="nj-pill">applying</span></td><td>Not yet written / being written to the catalog.</td></tr>
+<tr><td><span class="nj-pill">applied</span> <span class="nj-badge nj-badge--success">live</span></td><td>Written to the catalog - with <code>status=published</code>, the release is live.</td></tr>
+<tr><td><span class="nj-pill">failed</span></td><td>Catalog write error - contact support.</td></tr>
+</tbody>
+</table></div>
+<p>Check readiness directly: <code>GET /v2/releases/{id}/availability</code> returns <code>available:true</code> only when <code>published</code> + <code>applied</code>.</p>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#sftp" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">SFTP</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#webhooks" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Webhooks</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="webhooks" data-group="track" aria-labelledby="webhooks-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">4 · Track & manage</span>
+    <h2 id="webhooks-h" tabindex="-1">Webhooks<a class="nj-anchor" href="#webhooks" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#auth"><span class="nj-prereq__n" aria-hidden="true">1</span>Authenticate (OAuth 2.0)</a></nav>
+  </header>
+<p>Register one HTTPS endpoint and StreamPay will POST signed events instead of you polling.</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="Shell example"><code>curl -XPOST $BASE/v2/webhooks -H "Authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -d '{
+    "url":"https://yourapp.com/webhooks/streampay",
+    "secret":"your_signing_secret",
+    "events":["submission.published","submission.failed","submission.apply_state_changed"]
+  }'
+<span class="tok-c"># test it:   POST /v2/webhooks/test      list: GET /v2/webhooks      remove: DELETE /v2/webhooks/{id}</span></code></pre>
+</div>
+<p>Events: <code>submission.validated</code>, <code>submission.published</code>, <code>submission.failed</code>, <code>submission.apply_state_changed</code>. Each delivery carries:</p>
+<ul>
+  <li><code>X-Webhook-Signature: sha256=&lt;hmac&gt;</code> - HMAC-SHA256 of the raw body with your secret. Verify it and reject on mismatch.</li>
+  <li><code>X-Idempotency-Key</code> - a UUID; store it and ignore replays.</li>
+</ul>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JavaScript</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="JavaScript example"><code>const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+const ok = crypto.timingSafeEqual(
+  Buffer.from(expected),
+  Buffer.from(signature.replace('sha256=', '')));</code></pre>
+</div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#lifecycle" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Submission lifecycle</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#catalog" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Catalog &amp; availability</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="catalog" data-group="track" aria-labelledby="catalog-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">4 · Track & manage</span>
+    <h2 id="catalog-h" tabindex="-1">Catalog &amp; availability<a class="nj-anchor" href="#catalog" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#lifecycle"><span class="nj-prereq__n" aria-hidden="true">4</span>Submission lifecycle</a></nav>
+  </header>
+<p>Look up what you’ve delivered, by identifier:</p>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="Endpoint Purpose">
+<table class="nj-table">
+<thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>GET /v2/catalog/releases/{upc}</code></td><td>Your release by UPC.</td></tr>
+<tr><td><code>GET /v2/catalog/tracks/{isrc}</code></td><td>Your track by ISRC.</td></tr>
+<tr><td><code>GET /v2/catalog/tracks</code></td><td>List your submitted tracks.</td></tr>
+<tr><td><code>GET /v2/releases/{id}/availability</code></td><td>Is it live? (<code>published</code> + <code>applied</code>).</td></tr>
+</tbody>
+</table></div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#webhooks" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Webhooks</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#intents" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Update, takedown &amp; redelivery</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="intents" data-group="track" aria-labelledby="intents-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">4 · Track & manage</span>
+    <h2 id="intents-h" tabindex="-1">Intents &amp; redelivery<a class="nj-anchor" href="#intents" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#rules"><span class="nj-prereq__n" aria-hidden="true">2</span>Delivery rules</a><a class="nj-prereq" href="#deals"><span class="nj-prereq__n" aria-hidden="true">2</span>Deal terms</a></nav>
+  </header>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="intent Use">
+<table class="nj-table">
+<thead><tr><th>intent</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><code>distribute</code></td><td>Publish a new release (default).</td></tr>
+<tr><td><code>validate_<wbr>only</code></td><td>Run all checks, publish nothing.</td></tr>
+<tr><td><code>update</code></td><td>Update metadata for an existing release.</td></tr>
+<tr><td><code>takedown</code></td><td>Remove the release (→ <code>withdrawn</code>). Two ways to signal it: send <code>"intent":"takedown"</code> in the request body (works on the JSON and <code>object_<wbr>key</code> paths), <em>or</em>, following DDEX convention, deliver an ERN with <strong>no <code>&lt;DealList&gt;</code></strong> for a release we already hold. Either way the release must already exist, otherwise <code>TAKEDOWN_<wbr>TARGET_<wbr>NOT_<wbr>FOUND</code>.</td></tr>
+<tr><td><code>redeliver</code></td><td>Re-deliver with a bumped <code>external_<wbr>ref</code>.</td></tr>
+</tbody>
+</table></div>
+<p><strong>What <code>update</code> touches.</strong> An update is targeted, not a full replace: identify the release by its <code>upc</code> (or original <code>external_ref</code>) and send only the fields you are changing. Omitted <strong>deal terms are preserved</strong> (no re-projection unless your update carries a <code>DealList</code>/<code>deals</code> block). For audio, include a track’s <code>media_ref</code> only to <strong>replace</strong> the file; omit it to keep the existing audio. To make a field-level correction that must re-run publishing, use <code>redeliver</code> with a bumped <code>external_ref</code>.</p>
+<p><code>external_ref</code> is your idempotency key. Reusing one that already exists returns <strong>409 <code>DUPLICATE_EXTERNAL_REF</code></strong> - to redeliver a correction, append a version suffix:</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JSON</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="JSON example"><code>"external_ref": "my-label-2024-001"        <span class="tok-c"># original</span>
+"external_ref": "my-label-2024-001-v2"     <span class="tok-c"># corrected redelivery</span></code></pre>
+</div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#catalog" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Catalog &amp; availability</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#endpoints" rel="next">
+      <span class="nj-pager__dir">Next step · Reference<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Endpoints</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="endpoints" data-group="reference" aria-labelledby="endpoints-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">Reference</span>
+    <h2 id="endpoints-h" tabindex="-1">Endpoints you’ll use<a class="nj-anchor" href="#endpoints" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#auth"><span class="nj-prereq__n" aria-hidden="true">1</span>Authenticate (OAuth 2.0)</a></nav>
+  </header>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="Endpoint Purpose">
+<table class="nj-table">
+<thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>POST /oauth/token</code></td><td>Get / refresh an access token.</td></tr>
+<tr><td><code>POST /oauth/rotate-secret</code></td><td>Rotate your client secret.</td></tr>
+<tr><td><code>POST /v2/media/presign</code></td><td>Presign a PUT + mint a <code>media_<wbr>ref</code>.</td></tr>
+<tr><td><code>POST /v2/releases</code></td><td>Submit a release (JSON, or an uploaded XML/CSV key).</td></tr>
+<tr><td><code>GET /v2/releases</code></td><td>List releases, <strong>one current record per barcode</strong> by default (the latest effective delivery). Add <code>history=true</code> for the full message history (every delivery + takedown); each row carries <code>is_<wbr>current</code> (<code>true</code> on the record that reflects the release's current state). Filters: <code>status</code>, <code>apply_<wbr>state</code>, <code>upc</code> or <code>ean</code> (either matches a 12- or 13-digit barcode), <code>external_<wbr>ref</code>, <code>created_<wbr>after</code>/<code>created_<wbr>before</code>, <code>page</code>/<code>per_<wbr>page</code>. Unknown params return <code>400</code>.</td></tr>
+<tr><td><code>GET /v2/releases/{id}</code></td><td>One submission.</td></tr>
+<tr><td><code>GET /v2/releases/{id}/errors</code></td><td>Full error list.</td></tr>
+<tr><td><code>GET /v2/releases/{id}/availability</code></td><td>Live check.</td></tr>
+<tr><td><code>POST/GET /v2/webhooks</code> · <code>DELETE /v2/webhooks/{id}</code> · <code>POST /v2/webhooks/test</code></td><td>Manage webhooks.</td></tr>
+<tr><td><code>GET /v2/catalog/*</code></td><td>Look up releases/tracks.</td></tr>
+</tbody>
+</table></div>
+<div class="nj-callout" role="note">Legacy <code>/api/v1/ingest/*</code> paths and header-key auth still work but are deprecated - migrate to <code>/v2</code> + OAuth. The live reference is at <a href="https://ingestion.njoyy.streampay.cloud/api-docs"><code>/api-docs</code></a>.</div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#intents" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Update, takedown &amp; redelivery</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#errors" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Errors &amp; rate limits</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="errors" data-group="reference" aria-labelledby="errors-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">Reference</span>
+    <h2 id="errors-h" tabindex="-1">Errors &amp; rate limits<a class="nj-anchor" href="#errors" aria-label="Link to this section">#</a></h2>
+  </header>
+<p>Errors are <strong>RFC 7807</strong> <code>application/problem+json</code>, with a <code>code</code> and (for validation) an <code>errors[]</code> array:</p>
+<div class="nj-codeblock">
+  <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">JSON</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon " aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+  <pre tabindex="0" aria-label="JSON example"><code>{ "type":"…/errors/BadRequestError", "title":"BadRequestError", "status":400,
+  "detail":"Validation failed: MISSING_IPI @ contributors[0].ipi",
+  "errors":[{ "field_path":"contributors[0].ipi", "error_code":"MISSING_IPI", "message":"…" }] }</code></pre>
+</div>
+<p>Common codes, with HTTP status and whether the same request is safe to resend unchanged (<em>retryable</em>). Validation codes are <strong>not</strong> retryable until you fix the payload.</p>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="Code Status Retryable Meaning / fix">
+<table class="nj-table nj-table--compact">
+<thead><tr><th>Code</th><th>Status</th><th>Retryable</th><th>Meaning / fix</th></tr></thead>
+<tbody>
+<tr><td><code>MISSING_<wbr>UPC</code></td><td>400</td><td>No</td><td>Add a 12- or 13-digit UPC/EAN barcode to the release.</td></tr>
+<tr><td><code>MISSING_<wbr>IPI</code></td><td>400</td><td>No</td><td><code>Composer</code>/<code>Lyricist</code> need an <code>ipi</code>.</td></tr>
+<tr><td><code>MISSING_<wbr>DPID</code></td><td>400</td><td>No</td><td><code>MusicPublisher</code>/<code>RightsController</code> need a <code>dpid</code>.</td></tr>
+<tr><td><code>MISSING_<wbr>MAIN_<wbr>ARTIST</code></td><td>400</td><td>No</td><td>At least one <code>MainArtist</code> is required.</td></tr>
+<tr><td><code>CHECKSUM_<wbr>MISMATCH</code></td><td>400</td><td>Yes, after re-upload</td><td>Uploaded bytes don’t match declared md5/sha256. Re-presign, re-PUT, resubmit.</td></tr>
+<tr><td><code>AUDIO_<wbr>FORMAT_<wbr>UNSUPPORTED</code> · <code>AUDIO_<wbr>FILE_<wbr>TOO_<wbr>LARGE</code></td><td>400</td><td>No</td><td>Use WAV/FLAC/MP3/AAC within the size limits above.</td></tr>
+<tr><td><code>ARTWORK_<wbr>RESOLUTION_<wbr>LOW</code> · <code>ARTWORK_<wbr>NOT_<wbr>SQUARE</code> · <code>ARTWORK_<wbr>CMYK</code> · <code>ARTWORK_<wbr>FORMAT_<wbr>UNSUPPORTED</code> · <code>ARTWORK_<wbr>FILE_<wbr>TOO_<wbr>LARGE</code> · <code>ARTWORK_<wbr>FILE_<wbr>TOO_<wbr>SMALL</code></td><td>400</td><td>No</td><td>Square ≥3000×3000, sRGB, JPEG/PNG within size limits.</td></tr>
+<tr><td><code>INVALID_<wbr>ISRC_<wbr>FILENAME</code></td><td>400</td><td>No</td><td>Name the audio <code>{ISRC}.{ext}</code>, uppercase ISRC.</td></tr>
+<tr><td><code>MISSING_<wbr>RESOURCE_<wbr>GROUP</code></td><td>400</td><td>No</td><td>Every <code>&lt;SoundRecording&gt;</code> needs a <code>&lt;ResourceGroup&gt;</code>.</td></tr>
+<tr><td><code>UNSUPPORTED_<wbr>ERN_<wbr>VERSION</code></td><td>400</td><td>No</td><td>Use ERN 4.3 (4.1 / 3.8.2 accepted).</td></tr>
+<tr><td><code>MISSING_<wbr>DEAL_<wbr>TERMS</code> · <code>MISSING_<wbr>COMMERCIAL_<wbr>MODEL</code> · <code>MISSING_<wbr>USE_<wbr>TYPE</code> · <code>UNSUPPORTED_<wbr>COMMERCIAL_<wbr>MODEL</code> · <code>UNSUPPORTED_<wbr>USE_<wbr>TYPE</code> · <code>INVALID_<wbr>DEAL_<wbr>COMBINATION</code> · <code>MISSING_<wbr>OFFLINE_<wbr>USE_<wbr>TYPE</code></td><td>400</td><td>No</td><td>Deal terms, see <a href="#deals">Deal terms</a>. JSON/CSV without deals get the standard grant automatically; ERN new releases without a <code>&lt;DealList&gt;</code> also default to it, but any <code>&lt;DealTerms&gt;</code> you send is validated.</td></tr>
+<tr><td><code>DUPLICATE_<wbr>EXTERNAL_<wbr>REF</code></td><td>409</td><td>No</td><td>Idempotency key reused. Append a version suffix (e.g. <code>-v2</code>) to redeliver.</td></tr>
+<tr><td><code>RATE_<wbr>LIMITED</code></td><td>429</td><td>Yes, after <code>Retry-After</code></td><td>Back off for the seconds in the <code>Retry-After</code> header, then resend.</td></tr>
+</tbody>
+</table></div>
+<h3>Rate limits</h3>
+<p>Fixed-window, per authenticated caller (falling back to client IP): <strong>120 requests per minute</strong> by default, over a 60-second window. Exceeding it returns <strong>429</strong> <code>RATE_LIMITED</code> with a <code>Retry-After</code> header (seconds until the window resets). The limit is per-caller, so parallelize within it rather than across many clients.</p>
+<h3>Sandbox</h3>
+<p>A sandbox mode runs every validation and returns the same error shapes, but <strong>never publishes or forwards downstream</strong> (no DSP delivery, no catalog write). It uses your normal OAuth credentials against the same base URL; ask StreamPay support to enable sandbox mode for your distributor. For a one-off dry run without sandbox, submit with <code>"intent":"validate_only"</code>.</p>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#endpoints" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Endpoints</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#whatsnew" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">What’s new</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="whatsnew" data-group="reference" aria-labelledby="whatsnew-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">Reference</span>
+    <h2 id="whatsnew-h" tabindex="-1">What’s new<a class="nj-anchor" href="#whatsnew" aria-label="Link to this section">#</a></h2>
+  </header>
+<p><em>Last updated: 2026-07-29.</em> This guide describes API v2. Recent partner-facing changes, newest first:</p>
+<div class="nj-changelog nj-glass nj-glass--lg">
+<details class="nj-cl" open>
+  <summary><time datetime="2026-07-29">29 July 2026</time><span>Artists are read from DDEX parties, not the display name</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-cl__body" data-nj-stagger><ul>
+      <li><strong>Send each artist as its own party.</strong> Declare every artist once in <code>&lt;PartyList&gt;</code> and reference it from the release and from each <code>&lt;SoundRecording&gt;</code> with <code>&lt;DisplayArtist&gt;</code> + <code>&lt;ArtistPartyReference&gt;</code> and a role. See <a href="#artists">Artists &amp; parties</a>.</li>
+      <li><strong><code>&lt;DisplayArtistName&gt;</code> is now display only.</strong> It is stored and shown on the release exactly as you send it, but it is no longer used to identify or create artists. Previously a caption naming several people — “Ada, Bola and Chidi” — became a single artist in the catalog, so none of those three could be found on their own artist page.</li>
+      <li><strong>Include a <code>&lt;PartyId&gt;</code> (DPID or ISNI) where you have one.</strong> It is what lets two deliveries agree they mean the same artist even when the spelling differs. Matching falls back to the name when no identifier is supplied.</li>
+      <li><strong>Roles are kept.</strong> <code>MainArtist</code> and <code>FeaturedArtist</code> are recorded per credit, so a feature no longer reads as a headliner.</li>
+      <li><strong>Deliveries with no parties are still accepted</strong> — nothing breaks, and you do not need to re-deliver. The release is credited from the display name and the submission carries a <code>ARTIST_FROM_DISPLAY_NAME</code> warning listing what to change. ERN 3.8.2 inline <code>&lt;DisplayArtist&gt;&lt;PartyName&gt;</code> is read too.</li>
+    </ul></div></div></div>
+</details>
+<details class="nj-cl">
+  <summary><time datetime="2026-07-14">14 July 2026</time><span>Takedown fix, barcode lookup, and reporting preview</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-cl__body" data-nj-stagger><ul>
+      <li><strong>ERN takedown now works.</strong> A dealless ERN (no <code>&lt;DealList&gt;</code>) withdraws a release we already hold, following DDEX convention, and <code>"intent":"takedown"</code> in the request body does the same on the JSON/<code>object_key</code> paths. Either way status → <code>withdrawn</code>; a takedown for an unknown barcode is rejected with <code>TAKEDOWN_TARGET_NOT_FOUND</code> instead of re-publishing. Your <code>external_ref</code> is now round-tripped on the <code>object_key</code> path.</li>
+      <li><strong>Barcode lookup matches either field.</strong> <code>GET /v2/releases?upc=&lt;barcode&gt;</code> now finds a release whether the barcode was stored as UPC (12-digit) or EAN (13-digit); <code>?ean=</code> works as a real filter too.</li>
+      <li><strong>Unknown query parameters are rejected</strong> with <code>400</code> instead of being ignored and returning the full list.</li>
+      <li><strong>Reporting preview <span class="nj-badge nj-badge--attention">Upcoming</span>.</strong> Monthly usage &amp; royalty reporting is coming, preview the layout and sample workbook in <a href="#reporting">Reporting</a>. Not yet live, field set is for review only.</li>
+    </ul></div></div></div>
+</details>
+<details class="nj-cl">
+  <summary><time datetime="2026-07-13">13 July 2026</time><span>Deal terms: CommercialModelType &amp; UseType</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-cl__body" data-nj-stagger><ul>
+      <li><strong>ERN deal terms are now required and validated</strong> for new releases. Each <code>&lt;DealTerms&gt;</code> must include <code>CommercialModelType</code> and <code>UseType</code> values that match nJoyy’s streaming services, see <a href="#deals">Deal terms</a>.</li>
+      <li><strong>JSON <code>release.deals</code></strong> block added (optional on <code>distribute</code> when omitted, the standard nJoyy grant is applied automatically).</li>
+      <li>New error codes: <code>MISSING_DEAL_TERMS</code>, <code>MISSING_COMMERCIAL_MODEL</code>, <code>MISSING_USE_TYPE</code>, <code>UNSUPPORTED_COMMERCIAL_MODEL</code>, <code>UNSUPPORTED_USE_TYPE</code>, <code>INVALID_DEAL_COMBINATION</code>, <code>MISSING_OFFLINE_USE_TYPE</code>.</li>
+    </ul></div></div></div>
+</details>
+<details class="nj-cl">
+  <summary><time datetime="2026-07-07">7 July 2026</time><span>Dry-run for ERN / CSV, and UPC / EAN now required</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-cl__body" data-nj-stagger><ul>
+      <li><strong>Dry-run for ERN / CSV.</strong> Add <code>"intent":"validate_only"</code> to an <code>object_key</code> submission to parse and validate an uploaded ERN/CSV <strong>without publishing</strong> (previously JSON-only). Returns <code>{ "valid": true }</code> or a <code>400</code> with the error list. See <a href="#ernapi">Deliver ERN XML / CSV</a>.</li>
+      <li><strong>UPC / EAN now required.</strong> Every release must include a barcode; deliveries without one are rejected with <code>MISSING_UPC</code>. See <a href="#rules">Delivery rules</a>.</li>
+    </ul></div></div></div>
+</details>
+<details class="nj-cl">
+  <summary><time datetime="2026-05-20">20 May 2026</time><span>API v2</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-cl__body" data-nj-stagger><ul>
+      <li>OAuth 2.0 authentication, JSON release submission, checksum-verified <code>media_ref</code> uploads, DDEX ERN 4.3 (version + ResourceGroup) validation, HMAC-signed webhooks, and catalog / availability / error reads. Legacy <code>/api/v1</code> + header-key auth remains available but deprecated.</li>
+    </ul></div></div></div>
+</details>
+</div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#errors" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Errors &amp; rate limits</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#reporting" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Reporting</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="reporting" data-group="reference" aria-labelledby="reporting-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">Reference</span>
+    <h2 id="reporting-h" tabindex="-1">Reporting: usage &amp; royalties <span class="nj-badge nj-badge--attention">Upcoming</span><a class="nj-anchor" href="#reporting" aria-label="Link to this section">#</a></h2>
+    <nav class="nj-prereqs" aria-label="Before you start"><span class="nj-prereqs__label">Before you start</span><a class="nj-prereq" href="#deals"><span class="nj-prereq__n" aria-hidden="true">2</span>Deal terms</a></nav>
+  </header>
+<div class="nj-callout nj-callout--warn" role="note"><span class="nj-visually-hidden">Warning: </span><strong>Coming soon, not yet live.</strong> This section previews the monthly usage and royalty statement nJoyy will send you. The layout and field set below are for review only, values, rates, and the exact record order are not final and are confirmed per partner before go-live.</div>
+<p>Reporting is the mirror image of ingestion: instead of you sending releases in, nJoyy sends your <strong>usage and revenue</strong> out, once a month, as a conformant <strong>DDEX DSR</strong> (Digital Sales Reporting) flat file. Usage binds to the <em>Basic Audio Profile</em>; revenue to the <em>Financial Reporting to Record Companies</em> profile. Delivery mirrors ingestion: <strong>SFTP pull and API</strong>, in <strong>NGN</strong>, monthly, only after a period is closed and reconciled.</p>
+<p>It reuses the identifiers and the deal vocabulary you already deliver, so each line ties straight back to your catalog:</p>
+<div class="nj-table-wrap nj-glass" tabindex="0" role="region" aria-label="Report field Ties back to">
+<table class="nj-table">
+<thead><tr><th>Report field</th><th>Ties back to</th></tr></thead>
+<tbody>
+<tr><td><code>User_<wbr>Type</code> (Free / Premium)</td><td><code>CommercialModelType</code>: <code>AdvertisementSupportedModel</code> / <code>SubscriptionModel</code> from your <a href="#deals">DealTerms</a>.</td></tr>
+<tr><td><code>Use_<wbr>Type</code></td><td><code>Stream</code>, <code>OnDemandStream</code>, <code>ConditionalDownload</code>, the same UseType vocabulary.</td></tr>
+<tr><td><code>UPC_<wbr>EAN</code>, <code>ISRC</code>, <code>ISWC</code></td><td>The release, recording, and composition identifiers you delivered.</td></tr>
+<tr><td><code>PartnerTrackID</code></td><td>Your own id for the recording, from <code>&lt;ProprietaryId&gt;</code> inside <code>&lt;SoundRecordingId&gt;</code>. Send it and every statement line carries it back; omit it and the line identifies the track by ISRC only.</td></tr>
+<tr><td><code>LabelName</code>, <code>CatalogNumber</code>, <code>Release_<wbr>Title</code></td><td>The release-level metadata you delivered (<code>&lt;LabelName&gt;</code> and your catalog number).</td></tr>
+<tr><td><code>DDEX_<wbr>Message_<wbr>ID</code></td><td>The <code>&lt;MessageId&gt;</code> of the delivery that put the recording in the catalog, so a paid line traces back to one ERN.</td></tr>
+<tr><td>Sender / Recipient <code>DPID</code></td><td>nJoyy’s DPID and your distributor DPID.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Who gets paid is not one of these fields.</strong> Payment is attributed to the delivering distributor account, not to <code>LabelName</code> — label names are not unique and can move between distributors, so reconciling payment on them will break. Use them to identify the recording, not the payee.</p>
+<p>Each recording reports one line per commercial model, so a track that ran on both tiers appears as an Ad-Supported line and a Subscription line, each with its own streams and revenue. Monetary columns (<code>Gross_Revenue</code>, <code>Mechanical_Royalty</code>, <code>Performance_Royalty</code>, <code>Partner_Share</code>, <code>Net_Payable</code>) are all NGN.</p>
+<div class="nj-filelinks"><a class="nj-filelink nj-glass nj-glass--card" href="https://ingestion.njoyy.streampay.cloud/docs/samples/monthly-usage-royalty.sample.xlsx" download><svg class="nj-icon " aria-hidden="true"><use href="#i-download"/></svg>monthly-usage-royalty.sample.xlsx</a><span class="nj-filelinks__note">(preview workbook: Read&nbsp;Me, Parameters, a populated Monthly Usage &amp; Royalty tab, and a Field Dictionary)</span></div>
+<div class="nj-callout" role="note">The delivered artifact is a tab-separated DSR flat file; this spreadsheet is a readable preview of the same content. Want a specific DSR profile/version or field? Tell StreamPay support so it’s locked into your go-live mapping.</div>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#whatsnew" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">What’s new</span></a><a class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover" href="#support" rel="next">
+      <span class="nj-pager__dir">Next<svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="nj-pager__title">Support</span></a></nav>
+</section>
+
+<section class="nj-section nj-page nj-prose" id="support" data-group="reference" aria-labelledby="support-h">
+  <header class="nj-section-heading"><span class="nj-eyebrow">Reference</span>
+    <h2 id="support-h" tabindex="-1">Support<a class="nj-anchor" href="#support" aria-label="Link to this section">#</a></h2>
+  </header>
+<p>Trouble delivering? Include your <code>client_id</code> (or distributor code), the submission id (or <code>object_key</code>), and the timestamp so StreamPay support can trace it. A <code>failed</code> submission carries its reason at <code>GET /v2/releases/{id}/errors</code> (e.g. a referenced asset wasn’t uploaded, or a checksum didn’t match).</p>
+  <nav class="nj-pager" aria-label="Previous and next"><a class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover" href="#reporting" rel="prev">
+      <span class="nj-pager__dir"><svg class="nj-icon " aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="nj-pager__title">Reporting</span></a></nav>
+</section>
+
+      </div>
+    </main>
+  </div>
+</div>
+<div class="nj-visually-hidden" aria-live="polite" data-nj-live></div>
+<script src="js/ui.js"></script>
+</body>
+</html>

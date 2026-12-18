@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nJoyy component library · Partner guide</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/logo/njoyy-appicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo/njoyy-appicon.png">
+<script>
+  (function () { var t; try { t = localStorage.getItem("nj-theme"); } catch (e) {}
+    var q = location.search.match(/[?&]theme=(light|dark)/); if (q) t = q[1];
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t); })();
+</script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+  /* Showcase chrome only: stages that render each component in both themes. Not part of the library. */
+  .lib-content { max-width: 1040px; }
+  .lib-spec { color: var(--nj-ink-muted); margin: 0 0 var(--nj-s-4); }
+  .lib-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: var(--nj-s-4) 0 var(--nj-s-2); }
+  .lib-stage {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: var(--nj-s-5); border-radius: var(--nj-r-panel-lg);
+    background: var(--nj-glow), var(--nj-bg-window); color: var(--nj-ink);
+    border: 1px solid var(--nj-glass-edge);
+  }
+  .lib-stage__tag { position: absolute; top: 10px; right: 12px; font: 700 var(--nj-label-size)/1 var(--nj-font-text); letter-spacing: var(--nj-label-tracking); text-transform: uppercase; color: var(--nj-ink-muted); }
+  .lib-stage--backdrop { min-height: 260px; display: flex; align-items: flex-end; }
+  .lib-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .lib-col { display: grid; gap: 12px; }
+  .lib-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .lib-swatch { padding: 0; overflow: hidden; }
+  .lib-swatch__chip { height: 64px; }
+  .lib-swatch__body { padding: 10px 12px 12px; }
+  .lib-swatch__body b { display: block; }
+  .lib-swatch__body span { display: block; color: var(--nj-ink-muted); font-size: var(--nj-label-size); }
+  .lib-type > * { margin: 0 0 var(--nj-s-3); }
+  .lib-type small { display: block; color: var(--nj-ink-muted); font-size: var(--nj-label-size); margin-top: 2px; font-family: var(--nj-font-text); font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .lib-radii .nj-glass { width: 120px; height: 72px; display: grid; place-items: center; font-weight: 700; }
+  .lib-sidebar-demo { width: 100%; max-width: 280px; margin: 0; }
+  .lib-pairs td:first-child { min-width: 0; }
+  @media (max-width: 959px) { .lib-stages { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><!-- Solar magnifer-linear --><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"/><path stroke-linecap="round" d="M18.5 18.5L22 22"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><!-- Solar copy-linear --><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11c0-2.828 0-4.243.879-5.121C7.757 5 9.172 5 12 5h3c2.828 0 4.243 0 5.121.879C21 6.757 21 8.172 21 11v5c0 2.828 0 4.243-.879 5.121C19.243 22 17.828 22 15 22h-3c-2.828 0-4.243 0-5.121-.879C6 20.243 6 18.828 6 16z"/><path d="M6 19a3 3 0 0 1-3-3v-6c0-3.771 0-5.657 1.172-6.828S7.229 2 11 2h4a3 3 0 0 1 3 3"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><!-- Solar download-linear --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M17 9.002c2.175.012 3.353.109 4.121.877C22 10.758 22 12.172 22 15v1c0 2.829 0 4.243-.879 5.122C20.243 22 18.828 22 16 22H8c-2.828 0-4.243 0-5.121-.878C2 20.242 2 18.829 2 16v-1c0-2.828 0-4.242.879-5.121c.768-.768 1.946-.865 4.121-.877"/><path stroke-linejoin="round" d="M12 2v13m0 0l-3-3.5m3 3.5l3-3.5"/></g></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><!-- Solar alt-arrow-down-linear --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m19 9l-7 6l-7-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><!-- Solar home-2-linear --><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12.204c0-2.289 0-3.433.52-4.381c.518-.949 1.467-1.537 3.364-2.715l2-1.241C9.889 2.622 10.892 2 12 2s2.11.622 4.116 1.867l2 1.241c1.897 1.178 2.846 1.766 3.365 2.715S22 9.915 22 12.203v1.522c0 3.9 0 5.851-1.172 7.063S17.771 22 14 22h-4c-3.771 0-5.657 0-6.828-1.212S2 17.626 2 13.725z"/><path stroke-linecap="round" d="M15 18H9"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><!-- Solar arrow-right-linear --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 12h16m0 0l-6-6m6 6l-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><!-- Solar hamburger-menu-linear --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M20 7H4m16 5H4m16 5H4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><!-- Solar file-linear --><g fill="none"><path fill="currentColor" d="m15.393 4.054l-.502.557zm3.959 3.563l-.502.557zm2.302 2.537l-.685.305zM3.172 20.828l.53-.53zm17.656 0l-.53-.53zM14 21.25h-4v1.5h4zM2.75 14v-4h-1.5v4zm18.5-.437V14h1.5v-.437zM14.891 4.61l3.959 3.563l1.003-1.115l-3.958-3.563zm7.859 8.952c0-1.689.015-2.758-.41-3.714l-1.371.61c.266.598.281 1.283.281 3.104zm-3.9-5.389c1.353 1.218 1.853 1.688 2.119 2.285l1.37-.61c-.426-.957-1.23-1.66-2.486-2.79zM10.03 2.75c1.582 0 2.179.012 2.71.216l.538-1.4c-.852-.328-1.78-.316-3.248-.316zm5.865.746c-1.086-.977-1.765-1.604-2.617-1.93l-.537 1.4c.532.204.98.592 2.15 1.645zM10 21.25c-1.907 0-3.261-.002-4.29-.14c-1.005-.135-1.585-.389-2.008-.812l-1.06 1.06c.748.75 1.697 1.081 2.869 1.239c1.15.155 2.625.153 4.489.153zM1.25 14c0 1.864-.002 3.338.153 4.489c.158 1.172.49 2.121 1.238 2.87l1.06-1.06c-.422-.424-.676-1.004-.811-2.01c-.138-1.027-.14-2.382-.14-4.289zM14 22.75c1.864 0 3.338.002 4.489-.153c1.172-.158 2.121-.49 2.87-1.238l-1.06-1.06c-.424.422-1.004.676-2.01.811c-1.027.138-2.382.14-4.289.14zM21.25 14c0 1.907-.002 3.262-.14 4.29c-.135 1.005-.389 1.585-.812 2.008l1.06 1.06c.75-.748 1.081-1.697 1.239-2.869c.155-1.15.153-2.625.153-4.489zm-18.5-4c0-1.907.002-3.261.14-4.29c.135-1.005.389-1.585.812-2.008l-1.06-1.06c-.75.748-1.081 1.697-1.239 2.869C1.248 6.661 1.25 8.136 1.25 10zm7.28-8.75c-1.875 0-3.356-.002-4.511.153c-1.177.158-2.129.49-2.878 1.238l1.06 1.06c.424-.422 1.005-.676 2.017-.811c1.033-.138 2.395-.14 4.312-.14z"/><path stroke="currentColor" stroke-width="1.5" d="M13 2.5V5c0 2.357 0 3.536.732 4.268S15.643 10 18 10h4"/></g></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><!-- Solar sun-linear --><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="6"/><path stroke-linecap="round" d="M12 2v1m0 18v1m10-10h-1M3 12H2m17.07-7.07l-.392.393M5.322 18.678l-.393.393m14.141-.001l-.392-.393M5.322 5.322l-.393-.393"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><!-- Solar moon-linear --><path fill="currentColor" d="m21.067 11.857l-.642-.388zm-8.924-8.924l-.388-.642zM21.25 12A9.25 9.25 0 0 1 12 21.25v1.5c5.937 0 10.75-4.813 10.75-10.75zM12 21.25A9.25 9.25 0 0 1 2.75 12h-1.5c0 5.937 4.813 10.75 10.75 10.75zM2.75 12A9.25 9.25 0 0 1 12 2.75v-1.5C6.063 1.25 1.25 6.063 1.25 12zm12.75 2.25A5.75 5.75 0 0 1 9.75 8.5h-1.5a7.25 7.25 0 0 0 7.25 7.25zm4.925-2.781A5.75 5.75 0 0 1 15.5 14.25v1.5a7.25 7.25 0 0 0 6.21-3.505zM9.75 8.5a5.75 5.75 0 0 1 2.781-4.925l-.776-1.284A7.25 7.25 0 0 0 8.25 8.5zM12 2.75a.38.38 0 0 1-.268-.118a.3.3 0 0 1-.082-.155c-.004-.031-.002-.121.105-.186l.776 1.284c.503-.304.665-.861.606-1.299c-.062-.455-.42-1.026-1.137-1.026zm9.71 9.495c-.066.107-.156.109-.187.105a.3.3 0 0 1-.155-.082a.38.38 0 0 1-.118-.268h1.5c0-.717-.571-1.075-1.026-1.137c-.438-.059-.995.103-1.299.606z"/></symbol>
+  <filter id="nj-liquid-lens" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.03" numOctaves="1" seed="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+<a class="nj-skip" href="#content">Skip to content</a>
+<div class="nj-frame">
+  <div class="nj-window">
+    <div class="nj-backdrop" aria-hidden="true"></div>
+
+    <aside class="nj-sidebar nj-glass" id="sidebar" aria-label="Library navigation">
+      <div class="nj-sidebar__brand">
+        <a class="nj-logo" href="#tokens"><span class="nj-appicon" aria-hidden="true"><img src="assets/logo/njoyy-appicon-glyph.svg" alt="" width="40" height="40"></span><img src="assets/logo/njoyy-logo.svg" alt="nJoyy" width="112" height="51"></a>
+      </div>
+      <p class="nj-sidebar__meta">Component library · Partner integration guide</p>
+      <div class="nj-search nj-glow-hover" role="search">
+        <label class="nj-visually-hidden" for="libsearch">Search components</label>
+        <svg class="nj-icon nj-search__icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input class="nj-search__input" id="libsearch" type="search" placeholder="Search…" autocomplete="off" data-nj-search>
+        <kbd class="nj-search__kbd" aria-hidden="true">/</kbd>
+      </div>
+      <nav class="nj-nav" aria-label="Library">
+        <p class="nj-navlabel">Foundations</p>
+        <a class="nj-navitem" href="#tokens">Colour &amp; contrast</a>
+        <a class="nj-navitem" href="#type">Type</a>
+        <a class="nj-navitem" href="#surface">Radius, glass &amp; glow</a>
+        <a class="nj-navitem" href="#backdrop">Backdrop &amp; halftone</a>
+        <p class="nj-navlabel">Requested</p>
+        <a class="nj-navitem" href="#c-glass">GlassPanel</a>
+        <a class="nj-navitem" href="#c-sidebar">Sidebar &amp; NavItem</a>
+        <a class="nj-navitem" href="#c-search">SearchField</a>
+        <a class="nj-navitem" href="#c-toggle">ThemeToggle</a>
+        <a class="nj-navitem" href="#c-glow">GlowHover</a>
+        <a class="nj-navitem" href="#c-card">Card</a>
+        <a class="nj-navitem" href="#c-callout">Callout</a>
+        <a class="nj-navitem" href="#c-chip">CodeChip</a>
+        <a class="nj-navitem" href="#c-changelog">ChangelogEntry</a>
+        <a class="nj-navitem" href="#c-heading">SectionHeading</a>
+        <p class="nj-navlabel">Wayfinding</p>
+        <a class="nj-navitem" href="#c-journey">JourneyStep</a>
+        <a class="nj-navitem" href="#c-tag">MethodTag</a>
+        <a class="nj-navitem" href="#c-prereq">PrereqChips</a>
+        <a class="nj-navitem" href="#c-pager">Pager</a>
+        <p class="nj-navlabel">Added for real content</p>
+        <a class="nj-navitem" href="#c-code">CodeBlock</a>
+        <a class="nj-navitem" href="#c-table">DataTable</a>
+        <a class="nj-navitem" href="#c-status">StatusPill &amp; Badge</a>
+        <a class="nj-navitem" href="#c-disclosure">Disclosure</a>
+        <a class="nj-navitem" href="#c-reveal">Reveal</a>
+        <a class="nj-navitem" href="#c-filelink">FileLink</a>
+        <a class="nj-navitem" href="#c-button">Button, Logo &amp; AppIcon</a>
+        <a class="nj-navitem" href="#c-icons">Icons</a>
+        <p class="nj-nav__empty" data-nj-search-empty hidden>No matches</p>
+      </nav>
+      <div class="nj-sidebar__foot"><a href="index.html">Open the partner guide →</a></div>
+    </aside>
+    <div class="nj-scrim" data-nj-scrim hidden></div>
+
+    <main class="nj-main" id="content" tabindex="-1">
+      <div class="nj-pagebar">
+        <a class="nj-logo nj-pagebar__logo" href="#tokens"><span class="nj-appicon" aria-hidden="true"><img src="assets/logo/njoyy-appicon-glyph.svg" alt="" width="34" height="34"></span><img src="assets/logo/njoyy-logo.svg" alt="nJoyy" width="88" height="40"></a>
+        <span class="nj-pagebar__spacer"></span>
+        <button type="button" class="nj-themeswitch" role="switch" aria-checked="false" aria-label="Dark mode" data-pos="light" data-nj-theme-toggle>
+          <span class="nj-themeswitch__rail" aria-hidden="true"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span>
+          <span class="nj-themeswitch__knob" aria-hidden="true"><span class="nj-themeswitch__glyph"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span></span>
+        </button>
+        <button type="button" class="nj-button nj-button--icon nj-pagebar__menu" data-nj-menu aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="nj-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      </div>
+      <div class="nj-content lib-content">
+        <header class="nj-hero">
+          <h1 class="nj-hero__title">Component library</h1>
+          <div class="nj-hero__rule" aria-hidden="true"></div>
+          <p class="nj-hero__lead">Tokens and components for the partner integration guide. Each block renders in the light and dark theme side by side. Demo text is taken from the guide.</p>
+          <div class="nj-filelinks">
+            <a class="nj-filelink nj-glass nj-glass--card" href="css/tokens.css"><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg>css/tokens.css</a>
+            <a class="nj-filelink nj-glass nj-glass--card" href="css/components.css"><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg>css/components.css</a>
+            <a class="nj-filelink nj-glass nj-glass--card" href="js/ui.js"><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg>js/ui.js</a>
+          </div>
+        </header>
+
+        <!-- ===================== FOUNDATIONS ===================== -->
+        <section class="nj-section nj-prose" id="tokens">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Foundations</span><h2>Colour &amp; contrast</h2></header>
+          <p class="lib-spec">Brand book p.19 and p.21, with one override: the pink is the master logo's #EB146E, and it is the only pink, used for links, fills, rails, tags and focus. Each ratio below was measured, and the worst case is the text sitting on glass over the strongest part of the glow.</p>
+          <div class="lib-swatches">
+            <div class="nj-glass nj-glass--card lib-swatch"><div class="lib-swatch__chip" style="background:#EB146E"></div><div class="lib-swatch__body"><b>nJoyy Pink</b><span>#EB146E (logo) · links, fills, tags, rails, focus, switch</span><span>White on it 4.32:1 · as text 3.0–4.5:1 (below AA for small text)</span></div></div>
+            <div class="nj-glass nj-glass--card lib-swatch"><div class="lib-swatch__chip" style="background:#FEF3F8;border-bottom:1px solid var(--nj-divider)"></div><div class="lib-swatch__body"><b>Accent White</b><span>#FEF3F8 · light ground</span></div></div>
+            <div class="nj-glass nj-glass--card lib-swatch"><div class="lib-swatch__chip" style="background:#140B11"></div><div class="lib-swatch__body"><b>Warm Black</b><span>#140B11 · dark ground (trial)</span></div></div>
+            <div class="nj-glass nj-glass--card lib-swatch"><div class="lib-swatch__chip" style="background:#F58220"></div><div class="lib-swatch__body"><b>Orange</b><span>#F58220 · warn rail, attention badge</span><span>Black on it 8.10:1</span></div></div>
+            <div class="nj-glass nj-glass--card lib-swatch"><div class="lib-swatch__chip" style="background:#0A9675"></div><div class="lib-swatch__body"><b>Green</b><span>#0A9675 · success badge</span><span>Black on it 5.63:1 (white fails at 3.73)</span></div></div>
+          </div>
+          <div class="nj-table-wrap nj-glass lib-pairs" tabindex="0" role="region" aria-label="Measured contrast">
+            <table class="nj-table">
+              <thead><tr><th>Token</th><th>Light: window / worst glass</th><th>Dark: window / worst glass</th><th>Target</th></tr></thead>
+              <tbody>
+                <tr><td><code>--nj-ink</code></td><td>#22161D · 16.15 / 12.13</td><td>#F8EFF3 · 17.16 / 12.89</td><td>4.5</td></tr>
+                <tr><td><code>--nj-ink-muted</code></td><td>#5C4A55 · 7.56 / 5.68</td><td>#BFAFB7 · 9.24 / 6.94</td><td>4.5</td></tr>
+                <tr><td><code>--nj-link</code> (= <code>--nj-pink</code>)</td><td>#EB146E · 3.99 / 3.02</td><td>#EB146E · 4.47 / 3.34</td><td>4.5 (not met: brand decision)</td></tr>
+                <tr><td><code>--nj-control-edge</code></td><td>#806874 · 4.67 / 3.51</td><td>#95808C · 5.29 / 3.97</td><td>3.0 (UI edge)</td></tr>
+                <tr><td><code>--nj-code-ink</code> / <code>muted</code></td><td colspan="2">#E9DDE4 · 13.94 &nbsp;/&nbsp; #A8949F · 6.48 on the code surface (both themes)</td><td>4.5</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="type">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Foundations</span><h2>Type</h2></header>
+          <p class="lib-spec">Brand book p.24: a 1.25 ratio on 16px body, and at most three levels per layout. The page header uses Headline, Lead and Body. Inside a section, h2 is Subhead, h3 is Body Bold, and metadata uses Label.</p>
+          <div class="nj-glass nj-glass--lg lib-type" style="padding:var(--nj-s-5)">
+            <p class="nj-hero__title">Partner integration guide<small>Headline · Bricolage Grotesque 800 · 40px · lh 1.02 (32px under 480px)</small></p>
+            <p style="font-size:var(--nj-subhead-size);line-height:var(--nj-subhead-lh);font-weight:700">Authenticate (OAuth 2.0)<small>Subhead · Sora Bold · 24px · lh 1.3</small></p>
+            <p class="nj-hero__lead" style="margin:0 0 var(--nj-s-3)">How to deliver your music catalog to StreamPay on <strong>API v2</strong>.<small>Lead · Sora SemiBold · 20px · lh 1.45</small></p>
+            <p>Exchange your client credentials for a short-lived bearer token, then send it on every API call.<small>Body · Sora Regular · 16px · lh 1.5</small></p>
+            <p><span class="nj-eyebrow" style="margin:0">Deliver content</span><small>Label · Sora Bold · 12px · uppercase · +16% tracking</small></p>
+            <p><code>distribution:write</code><small>Code · JetBrains Mono · 14px (code only)</small></p>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="surface">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Foundations</span><h2>Radius, glass &amp; glow</h2></header>
+          <p class="lib-spec">Radii follow the Meadow template, scaled: nested surfaces step down from the window (32) to panels and the sidebar (24), cards (20) and code (18), and everything you click or read as a label is a pill. Inline code keeps a 6px corner because it can wrap. The glass is a very transparent white fill with a thin white edge, a soft shadow and 32px blur. There is one pink glow, anchored at the bottom-right of the window and spreading up and left. The halftone field in the same corner is the layout's brand device, laid over the Backdrop photo (below).</p>
+          <div class="lib-stages">
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="lib-row lib-radii">
+                <div class="nj-glass" style="border-radius:var(--nj-r-window)">32 · window</div>
+                <div class="nj-glass">24 · panel</div>
+                <div class="nj-glass nj-glass--card">20 · card</div>
+                <div class="nj-glass" style="border-radius:var(--nj-r-code)">18 · code</div>
+                <div class="nj-glass" style="border-radius:var(--nj-r-item);height:44px">pill · item</div>
+              </div>
+            </div>
+            <div class="lib-stage" data-theme="dark"><span class="lib-stage__tag">Dark</span>
+              <div class="lib-row lib-radii">
+                <div class="nj-glass" style="border-radius:var(--nj-r-window)">32 · window</div>
+                <div class="nj-glass">24 · panel</div>
+                <div class="nj-glass nj-glass--card">20 · card</div>
+                <div class="nj-glass" style="border-radius:var(--nj-r-code)">18 · code</div>
+                <div class="nj-glass" style="border-radius:var(--nj-r-item);height:44px">pill · item</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="backdrop">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Foundations</span><h2>Backdrop &amp; halftone</h2></header>
+          <p class="lib-spec"><code>.nj-backdrop</code> is the brand photo from the brand book (<code>assets/brand/njoyy-photo.jpg</code>, cropped straight from <code>Branding/Image</code>). It is the first child of the window and covers all of it on every page, with feathered edges. It is kept faint so body text keeps 4.5:1: in light mode it is multiplied at 14%, and in dark mode it shows at 12% normal blend, desaturated. Above it is the halftone field from brand book p25. Its dots sit on offset rows, are biggest (about 9px) at the bottom-right corner and shrink outward. The dots are a pink SVG made by <code>tools/halftone.mjs</code>, shown at <code>--nj-halftone-opacity</code> (30% in light, 36% in dark). On the window it is <code>.nj-window::after</code>, and anywhere else it is <code>.nj-halftone</code>. Both hide when reduced transparency is on, and in print.</p>
+          <div class="lib-stages">
+            <div class="lib-stage lib-stage--backdrop" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-backdrop" aria-hidden="true"></div>
+              <div class="nj-halftone" aria-hidden="true"></div>
+              <p class="nj-lead" style="margin:0;max-width:22ch">How to deliver your music catalog to StreamPay on <strong>API v2</strong>.</p>
+            </div>
+            <div class="lib-stage lib-stage--backdrop" data-theme="dark"><span class="lib-stage__tag">Dark</span>
+              <div class="nj-backdrop" aria-hidden="true"></div>
+              <div class="nj-halftone" aria-hidden="true"></div>
+              <p class="nj-lead" style="margin:0;max-width:22ch">How to deliver your music catalog to StreamPay on <strong>API v2</strong>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== REQUESTED COMPONENTS ===================== -->
+        <section class="nj-section nj-prose" id="c-glass">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>GlassPanel</h2></header>
+          <p class="lib-spec"><code>.nj-glass</code> plus <code>--lg</code> (24px) or <code>--card</code> (20px). The default is 24px. It falls back to a solid fill when blur isn't supported or reduced transparency is on.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-glass nj-glass--lg" style="padding:18px 20px">The recommended flow. Three steps: presign &amp; upload each asset, submit the release JSON, track status.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-sidebar">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>Sidebar, NavGroup (accordion) &amp; NavItem</h2></header>
+          <p class="lib-spec">Home, then one NavGroup per journey step: a <code>&lt;details&gt;</code> accordion with a step number. Only the group you're in stays open, and its number fills with nJoyy Pink. While searching, every group with a match opens. Groups open and close with the <a href="#c-reveal">Reveal</a>. NavItem is a pill. Its states: default (muted), hover (tint), active and focus (2px ring). Active means any <code>aria-current</code> value (the router sets <code>"page"</code>): an nJoyy Pink pill with white text and a pink shadow, and the rail segment beside it turns pink. NavLabel (<code>.nj-navlabel</code>) is the flat caps heading for pages where every item stays visible. Below 960px the sidebar becomes a drawer.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-sidebar nj-glass lib-sidebar-demo">
+                <span class="nj-navitem nj-navitem--home"><svg class="nj-icon" aria-hidden="true"><use href="#i-home"/></svg>Home</span>
+                <details class="nj-navgroup is-current" open>
+                  <summary><span class="nj-navgroup__step" aria-hidden="true">1</span><span>Get access</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-navgroup__items" data-nj-stagger>
+                    <span class="nj-navitem">Credentials</span>
+                    <span class="nj-navitem" aria-current="page">Authenticate (OAuth 2.0)</span>
+                  </div></div></div>
+                </details>
+                <details class="nj-navgroup">
+                  <summary><span class="nj-navgroup__step" aria-hidden="true">2</span><span>Prepare release</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                </details>
+                <details class="nj-navgroup" open>
+                  <summary><span class="nj-navgroup__step" aria-hidden="true">3</span><span>Deliver</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-navgroup__items" data-nj-stagger>
+                    <span class="nj-navitem">JSON API</span>
+                    <span class="nj-navitem" style="background:var(--nj-hover);color:var(--nj-ink)">ERN XML / CSV (API)</span>
+                  </div></div></div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-search">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>SearchField</h2></header>
+          <p class="lib-spec">A 44px pill field with a 3:1 edge. Press <kbd>/</kbd> to focus it. It searches nav labels and the full text of every section, and Enter jumps to the first match. On hover and focus it takes the <a href="#c-glow">GlowHover</a> (<code>.nj-search.nj-glow-hover</code>): a pink shimmer edge, a 2% lift and a soft pink glow, which also serves as the focus ring.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-search nj-glow-hover" style="max-width:260px">
+                <svg class="nj-icon nj-search__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="nj-search__input" type="search" placeholder="Search…" aria-label="Search demo" tabindex="-1">
+                <kbd class="nj-search__kbd" aria-hidden="true">/</kbd>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-toggle">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>ThemeToggle</h2></header>
+          <p class="lib-spec">The liquid-glass switch from MUSE (<code>glasstoggle.md</code>), rebuilt without React and in nJoyy colours. It's a <code>role="switch"</code> button that sets <code>data-theme</code> on <code>&lt;html&gt;</code>. It has an 88×38 pill track, a 46×32 knob that travels 36px, a sun in nJoyy Orange and a moon in ink, both Solar Linear. Click it, drag the knob (letting go past halfway decides), or press ←/→. While pressed, the knob squashes into a clear lens that bends the track. The choice persists, and it follows the system setting until you pick one. It sits in the top-right corner of the window, 14px in, the same inset as the sidebar, in a PageBar that does not stick. Below 960px the PageBar reads, left to right: logo, toggle, then the menu button. The drawer still slides in from the left.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="lib-row">
+                <span class="nj-themeswitch" aria-checked="false" data-pos="light" aria-hidden="true"><span class="nj-themeswitch__rail"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span><span class="nj-themeswitch__knob"><span class="nj-themeswitch__glyph"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span></span></span>
+                <span class="nj-themeswitch" aria-checked="true" data-pos="dark" aria-hidden="true"><span class="nj-themeswitch__rail"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span><span class="nj-themeswitch__knob"><span class="nj-themeswitch__glyph"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span></span></span>
+                <span class="nj-themeswitch" aria-checked="false" data-pos="light" data-pressed style="--p:.35" aria-hidden="true"><span class="nj-themeswitch__rail"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span><span class="nj-themeswitch__knob"><span class="nj-themeswitch__glyph"><svg class="nj-icon is-sun"><use href="#i-sun"/></svg><svg class="nj-icon is-moon"><use href="#i-moon"/></svg></span></span></span>
+              </div>
+              <p class="lib-spec" style="margin:12px 0 0;font-size:var(--nj-label-size)">Light · dark · pressed mid-drag</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-glow">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>GlowHover</h2></header>
+          <p class="lib-spec">The hover effect from MUSE (<code>glassbutton.md</code>) as a modifier, <code>.nj-glow-hover</code>. On hover or keyboard focus, a 1px pink shimmer runs round the edge every 4s (a conic gradient masked to the border), the surface grows 2% and picks up a soft pink glow. Under reduced motion it shows a static pink edge with no spin or growth. Used on journey steps, route cards, the pager and the latest update. Hover the cards below.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="lib-col">
+                <span class="nj-card nj-glass nj-glass--card nj-glow-hover" tabindex="0"><span class="nj-card__title">ERN 4.3 XML / CSV <svg class="nj-icon nj-card__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="nj-card__meta">Over the API</span></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-card">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>Card</h2></header>
+          <p class="lib-spec">Route card: a 20px glass card with GlowHover.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="lib-col">
+                <span class="nj-card nj-glass nj-glass--card nj-glow-hover"><span class="nj-card__title">JSON API <svg class="nj-icon nj-card__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="nj-card__meta">Recommended, self-serve</span></span>
+                <span class="nj-card nj-glass nj-glass--card nj-glow-hover"><span class="nj-card__title">SFTP <svg class="nj-icon nj-card__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="nj-card__meta">Automated, bulk</span></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-callout">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>Callout</h2></header>
+          <p class="lib-spec">Info has a pink rail; <code>--warn</code> has an orange rail plus a hidden "Warning:" prefix for screen readers. Each surface uses at most two brand colours.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-callout" role="note" style="margin-top:0">Keep your <code>client_secret</code> in a secrets manager, never in source control.</div>
+              <div class="nj-callout nj-callout--warn" role="note" style="margin-bottom:0"><span class="nj-visually-hidden">Warning: </span>Upload asset files <strong>first</strong> and the ERN/CSV <strong>last</strong>.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-chip">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>CodeChip</h2></header>
+          <p class="lib-spec">Inline code is JetBrains Mono at 0.875em on a pink tint with a 6px radius. The copyable variant holds one value plus a Copy button: a pill on one line, and a soft 16px box when a long URL wraps.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <p style="margin:0 0 12px">Declare every artist once in <code>&lt;PartyList&gt;</code>.</p>
+              <span class="nj-codechip"><code>https://ingestion.njoyy.streampay.cloud</code><button type="button" class="nj-button" data-nj-copy="https://ingestion.njoyy.streampay.cloud"><svg class="nj-icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-changelog">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>ChangelogEntry</h2></header>
+          <p class="lib-spec">A native <code>&lt;details&gt;</code> with a <code>&lt;time&gt;</code> label. The latest entry is open and carries a pink inner rail. It opens with the <a href="#c-reveal">Reveal</a>, one bullet at a time. It works with the keyboard and without JS.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-changelog nj-glass nj-glass--lg" style="margin:0">
+                <details class="nj-cl" open><summary><time datetime="2026-07-07">7 July 2026</time><span>Dry-run for ERN / CSV, and UPC / EAN now required</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-cl__body" data-nj-stagger><ul><li><strong>UPC / EAN now required.</strong> Every release must include a barcode; deliveries without one are rejected with <code>MISSING_UPC</code>.</li></ul></div></div></div></details>
+                <details class="nj-cl"><summary><time datetime="2026-05-20">20 May 2026</time><span>API v2</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-cl__body" data-nj-stagger><p>OAuth 2.0 authentication, JSON release submission.</p></div></div></div></details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-heading">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Requested</span><h2>SectionHeading</h2></header>
+          <p class="lib-spec">An eyebrow (the section's nav group, in the link colour), the h2 at Subhead size, an optional badge, and a # anchor that shows on hover or focus.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage nj-prose" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <header class="nj-section-heading" style="margin:0"><span class="nj-eyebrow">Reference</span>
+                <h2>Reporting: usage &amp; royalties <span class="nj-badge nj-badge--attention">Upcoming</span> <span class="nj-anchor" style="opacity:1">#</span></h2></header>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== WAYFINDING ===================== -->
+        <section class="nj-section nj-prose" id="c-journey">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Wayfinding</span><h2>JourneyStep</h2></header>
+          <p class="lib-spec">Home page: the four steps in order, as an <code>&lt;ol&gt;</code> of 20px glass cards with GlowHover. Each has a numbered nJoyy Pink circle (white 4.32:1), the step name and the topics it holds, and links to its first topic.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <ol class="nj-journey" style="grid-template-columns:1fr 1fr">
+                <li class="nj-journey__step"><span class="nj-journey__link nj-glass nj-glass--card nj-glow-hover"><span class="nj-journey__num">1</span><span class="nj-journey__title">Get access</span><span class="nj-journey__meta">Credentials · Authenticate (OAuth 2.0)</span><svg class="nj-icon nj-journey__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span></li>
+                <li class="nj-journey__step"><span class="nj-journey__link nj-glass nj-glass--card nj-glow-hover"><span class="nj-journey__num">3</span><span class="nj-journey__title">Deliver</span><span class="nj-journey__meta">JSON API · ERN XML / CSV over the API · SFTP</span><svg class="nj-icon nj-journey__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span></li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-tag">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Wayfinding</span><h2>MethodTag</h2></header>
+          <p class="lib-spec">Shows which delivery path a topic applies to, next to the h2 and, shortened, in the nav. Outline: muted text on a 3:1 edge. <code>--accent</code>: nJoyy Pink fill, white text. Topics are tagged, never hidden.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="lib-row"><span class="nj-tag nj-tag--accent">Recommended</span><span class="nj-tag">ERN only</span><span class="nj-tag">Soon</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-prereq">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Wayfinding</span><h2>PrereqChips</h2></header>
+          <p class="lib-spec">"Before you start", under a topic's h2: links to the topics it depends on, each prefixed with its step number. It's a <code>&lt;nav aria-label="Before you start"&gt;</code>, and it's left out when a topic has no dependencies.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-prereqs" style="margin:0"><span class="nj-prereqs__label">Before you start</span><span class="nj-prereq"><span class="nj-prereq__n">1</span>Authenticate (OAuth 2.0)</span><span class="nj-prereq"><span class="nj-prereq__n">2</span>Delivery rules</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-pager">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Wayfinding</span><h2>Pager</h2></header>
+          <p class="lib-spec">Previous and Next at the foot of every topic, following the journey order. When Next leads into a new step, the label names it ("Next step · Deliver"). Both links use GlowHover.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-pager" style="margin:0"><span class="nj-pager__link nj-pager__link--prev nj-glass nj-glass--card nj-glow-hover"><span class="nj-pager__dir"><svg class="nj-icon" aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span><span class="nj-pager__title">Deal terms</span></span><span class="nj-pager__link nj-pager__link--next nj-glass nj-glass--card nj-glow-hover"><span class="nj-pager__dir">Next step · Deliver<svg class="nj-icon" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="nj-pager__title">JSON API</span></span></div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ===================== ADDED ===================== -->
+        <section class="nj-section nj-prose" id="c-code">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Added for real content</span><h2>CodeBlock</h2></header>
+          <p class="lib-spec">The guide has 27 code samples, so this is the most-used block. It has a language label and a Copy button, the code surface stays dark in both themes, and comments are muted. It scrolls sideways rather than wrapping.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-codeblock" style="margin:0">
+                <div class="nj-codeblock__bar"><span class="nj-codeblock__lang">Shell</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+                <pre tabindex="0" aria-label="Shell example"><code>curl $BASE/v2/releases -H "Authorization: Bearer $TOKEN"          <span class="tok-c"># list (filterable)</span>
+curl $BASE/v2/releases/&lt;id&gt; -H "Authorization: Bearer $TOKEN"      <span class="tok-c"># one submission</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-table">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Added for real content</span><h2>DataTable</h2></header>
+          <p class="lib-spec">A glass wrapper that scrolls sideways on small screens and can be focused with the keyboard. Headers are set as labels, and the first column is bold.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-table-wrap nj-glass" style="margin:0"><table class="nj-table"><thead><tr><th>Field</th><th>Format</th></tr></thead><tbody>
+                <tr><td>Language</td><td><strong>ISO 639-1</strong> two-letter codes (<code>en</code>, <code>fr</code>, <code>yo</code>).</td></tr>
+                <tr><td>Territories</td><td><strong>ISO 3166-1 alpha-2</strong> country codes (<code>NG</code>, <code>GH</code>, <code>GB</code>)</td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-status">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Added for real content</span><h2>StatusPill &amp; Badge</h2></header>
+          <p class="lib-spec">A pill is a neutral outlined mono state name. A badge is a solid brand colour with black text: green for success, orange for action or upcoming.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="lib-row"><span class="nj-pill">validated</span><span class="nj-pill">publishing</span><span class="nj-pill">published</span> <span class="nj-badge nj-badge--success">done</span><span class="nj-pill">failed</span> <span class="nj-badge nj-badge--attention">action</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-disclosure">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Added for real content</span><h2>Disclosure</h2></header>
+          <p class="lib-spec">Sample files are closed by default, so the 300-line samples no longer push the reference content down. Opening one shows a CodeBlock capped at 520px tall, with the <a href="#c-reveal">Reveal</a>.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <details class="nj-disclosure nj-glass nj-glass--card" style="margin:0">
+                <summary><svg class="nj-icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nj-disclosure__title"><code>release.csv</code> - CSV metadata package</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-disclosure__body" data-nj-stagger><div class="nj-codeblock"><div class="nj-codeblock__bar"><span class="nj-codeblock__lang">CSV</span><button type="button" class="nj-button" data-nj-copy><svg class="nj-icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-nj-copy-label>Copy</span></button></div>
+                <pre tabindex="0" aria-label="release.csv"><code>upc,isrc,title,artist_display,release_title,release_date,audio_object_key,artwork_object_key,territories,language_code
+5099987654321,GBDUW2400123,Midnight Echo,Aurora,Midnight Echo,2024-06-15,GBDUW2400123.wav,5099987654321_front.jpg,NG|GH,en</code></pre></div></div></div></div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-reveal">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Added for real content</span><h2>Reveal</h2></header>
+          <p class="lib-spec">How every dropdown opens and closes, adapted from MUSE (<code>Activitydropdown.md</code>). It is used by NavGroup, ChangelogEntry and Disclosure. The body grows (grid rows <code>0fr → 1fr</code>) and fades in. Then each row rises 16px and fades in, 75ms after the one before (up to 8 rows), and the chevron turns. Closing reverses this with no stagger. All of it runs 500ms on <code>cubic-bezier(.4, 0, .2, 1)</code> (<code>--nj-reveal-dur</code>, <code>--nj-reveal-ease</code>, <code>--nj-reveal-step</code>). Markup: wrap the body in <code>.nj-reveal &gt; .nj-reveal__inner</code> and mark the element whose children are rows with <code>data-nj-stagger</code> (a <code>&lt;ul&gt;</code> inside it staggers per item). <code>js/ui.js</code> runs it from the summary and whenever the guide opens a group. Without JS it is a plain <code>&lt;details&gt;</code>, and with reduced motion it opens at once.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-changelog nj-glass nj-glass--lg" style="margin:0">
+                <details class="nj-cl"><summary><time datetime="2026-07-07">7 July 2026</time><span>Dry-run for ERN / CSV, and UPC / EAN now required</span><svg class="nj-icon nj-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                  <div class="nj-reveal"><div class="nj-reveal__inner"><div class="nj-cl__body" data-nj-stagger><ul><li><strong>Dry-run for ERN / CSV.</strong> Add <code>"intent":"validate_only"</code> to an <code>object_key</code> submission to parse and validate an uploaded ERN/CSV <strong>without publishing</strong> (previously JSON-only). Returns <code>{ "valid": true }</code> or a <code>400</code> with the error list.</li><li><strong>UPC / EAN now required.</strong> Every release must include a barcode; deliveries without one are rejected with <code>MISSING_UPC</code>.</li></ul></div></div></div></details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-filelink">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Added for real content</span><h2>FileLink</h2></header>
+          <p class="lib-spec">A pill download chip with a mono file name and a 36px touch height. It replaces the old dot-separated link rows.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="nj-filelinks" style="margin:0">
+                <span class="nj-filelink nj-glass nj-glass--card"><svg class="nj-icon" aria-hidden="true"><use href="#i-download"/></svg>release.json</span>
+                <span class="nj-filelink nj-glass nj-glass--card"><svg class="nj-icon" aria-hidden="true"><use href="#i-download"/></svg>release.ern.xml</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-button">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Added for real content</span><h2>Button, Logo &amp; AppIcon</h2></header>
+          <p class="lib-spec">The guide has no primary action, so buttons are quiet outline pills (Copy, Menu). The logo is always the master SVG, at least 88px wide and placed top-left. The same pink build works on both grounds. In front of it sits the AppIcon: the app icon's pink N and halftone dots (<code>assets/logo/njoyy-appicon-glyph.svg</code>) on frosted glass, a 40px squircle (34px on mobile) with a bright rim and an inner shine. The browser tab uses the solid white app icon (<code>njoyy-appicon.svg</code>, plus a PNG for touch icons), because a favicon can't blur what is behind it.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="lib-row">
+                <span class="nj-logo"><span class="nj-appicon" aria-hidden="true"><img src="assets/logo/njoyy-appicon-glyph.svg" alt="" width="40" height="40"></span><img src="assets/logo/njoyy-logo.svg" alt="nJoyy" width="112" height="51"></span>
+                <img src="assets/logo/njoyy-appicon.svg" alt="Favicon: white app icon" width="48" height="48">
+                <span class="nj-button"><svg class="nj-icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</span>
+                <span class="nj-button nj-button--icon"><svg class="nj-icon" aria-hidden="true"><use href="#i-menu"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nj-section nj-prose" id="c-icons">
+          <header class="nj-section-heading"><span class="nj-eyebrow">Added for real content</span><h2>Icons</h2></header>
+          <p class="lib-spec">Solar, Linear style only (<code>Branding/Solar-Linear-Icons-SVG</code>), at their own 1.5 line weight. Each icon is a <code>&lt;symbol&gt;</code> in the page's sprite under a stable id (<code>#i-search</code>…), so markup never changes when an icon is swapped. They draw in <code>currentColor</code>.</p>
+          <div class="lib-stages" data-demo>
+            <div class="lib-stage" data-theme="light"><span class="lib-stage__tag">Light</span>
+              <div class="lib-row" style="gap:18px">
+                <span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-search"/></svg>search</span><span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-copy"/></svg>copy</span><span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-download"/></svg>download</span><span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-chevron"/></svg>chevron</span><span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-arrow"/></svg>arrow</span><span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-menu"/></svg>menu</span><span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-file"/></svg>file</span><span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-sun"/></svg>sun</span><span style="display:grid;justify-items:center;gap:6px;font-size:var(--nj-label-size);color:var(--nj-ink-muted)"><svg class="nj-icon" style="width:24px;height:24px;color:var(--nj-ink)" aria-hidden="true"><use href="#i-moon"/></svg>moon</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+<div class="nj-visually-hidden" aria-live="polite" data-nj-live></div>
+<script>
+  /* Showcase only: mirror each light stage into a dark stage. */
+  document.querySelectorAll("[data-demo]").forEach(function (row) {
+    var light = row.querySelector('[data-theme="light"]');
+    var dark = light.cloneNode(true);
+    dark.setAttribute("data-theme", "dark");
+    dark.querySelector(".lib-stage__tag").textContent = "Dark";
+    row.appendChild(dark);
+  });
+</script>
+<script src="js/ui.js"></script>
+</body>
+</html>

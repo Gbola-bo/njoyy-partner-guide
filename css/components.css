@@ -1,0 +1,716 @@
+/* ==========================================================================
+   nJoyy component library
+   Every page is assembled from these blocks only. Prefix: nj-
+   Order: base → AppWindow → GlassPanel → Logo/AppIcon → Sidebar/NavGroup/NavItem →
+   SearchField → ThemeToggle → PageBar → Button → GlowHover → Hero → JourneyStep →
+   SectionHeading → MethodTag → PrereqChips → Pager → Card → Callout →
+   CodeChip → CodeBlock → DataTable → StatusPill/Badge → ChangelogEntry →
+   Disclosure → Reveal → FileLink → Prose
+   ========================================================================== */
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--nj-font-text);
+  font-size: var(--nj-body-size);
+  line-height: var(--nj-body-lh);
+  font-weight: var(--nj-body-weight);
+  color: var(--nj-ink);
+  background: var(--nj-bg-frame);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: var(--nj-link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--nj-focus); outline-offset: 2px; border-radius: var(--nj-r-focus); }
+::selection { background: rgba(235, 20, 110, 0.25); }
+.nj-visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.nj-skip {
+  position: absolute; left: var(--nj-s-4); top: -100px; z-index: 100;
+  padding: var(--nj-s-2) var(--nj-s-4); border-radius: var(--nj-r-item);
+  background: var(--nj-accent-fill); color: var(--nj-on-accent); font-weight: 700; text-decoration: none;
+}
+.nj-skip:focus { top: var(--nj-s-4); }
+/* Icons: Solar Linear only (Branding/Solar-Linear-Icons-SVG). Each symbol carries its own fill, stroke and
+   1.5 line weight, so the wrapper sets none (an inherited stroke would thicken Solar's filled outlines). */
+.nj-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: none; color: inherit; }
+
+/* ---------- AppWindow: framed shell, one bottom-right glow, halftone field ---------- */
+.nj-frame { min-height: 100dvh; padding: var(--nj-frame-pad); }
+.nj-window {
+  position: relative;
+  isolation: isolate;
+  height: calc(100dvh - 2 * var(--nj-frame-pad));
+  display: grid;
+  grid-template-columns: var(--nj-sidebar-w) minmax(0, 1fr);
+  border: 4px solid var(--nj-bezel);
+  border-radius: var(--nj-r-window);
+  box-shadow: var(--nj-window-shadow);
+  background: var(--nj-glow), var(--nj-bg-window);
+  overflow: hidden;
+}
+/* Backdrop: the brand photo across the whole window, faint enough to sit under body text.
+   Layers, back to front: ground + glow (the window), photo, halftone field, content. */
+.nj-backdrop {
+  position: absolute; inset: 0; z-index: -1;
+  background: url(../assets/brand/njoyy-photo.jpg) center 30% / cover no-repeat;
+  opacity: var(--nj-photo-opacity);
+  mix-blend-mode: var(--nj-photo-blend);
+  filter: var(--nj-photo-filter);
+  /* feathered edges, so the photo dissolves into the bezel instead of being cut off */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+                      linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+                      linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+          mask-composite: intersect;
+  pointer-events: none;
+}
+@media (max-width: 959px) {
+  .nj-backdrop { background-image: url(../assets/brand/njoyy-photo-sm.jpg); }
+}
+/* Halftone field (brand book p25): offset rows of dots, largest at the bottom-right corner and
+   shrinking outward. The dots are assets/brand/halftone-field.svg (from tools/halftone.mjs), in pink;
+   --nj-halftone-opacity sets their strength in each theme. */
+.nj-window::after,
+.nj-halftone {   /* the same field as a standalone element, for panels and library demos */
+  content: "";
+  position: absolute; right: 0; bottom: 0; z-index: -1;
+  width: min(620px, 55%); height: min(520px, 62%);
+  background: url(../assets/brand/halftone-field.svg) right bottom / contain no-repeat;
+  opacity: var(--nj-halftone-opacity);
+  pointer-events: none;
+}
+.nj-main {
+  min-width: 0;
+  overflow-y: auto;
+  scroll-padding-top: var(--nj-s-5);
+  padding: 14px 14px var(--nj-s-8);   /* 14px: the same inset as the sidebar, so the toggle sits in the corner */
+}
+.nj-content { max-width: var(--nj-measure); margin: 0 auto; padding: 0 var(--nj-s-6); }
+
+@media (prefers-reduced-motion: no-preference) { .nj-main, html { scroll-behavior: smooth; } }
+
+/* ---------- GlassPanel ---------- */
+.nj-glass {
+  background: var(--nj-glass-fill);
+  -webkit-backdrop-filter: blur(var(--nj-glass-blur)) saturate(var(--nj-glass-saturate));
+          backdrop-filter: blur(var(--nj-glass-blur)) saturate(var(--nj-glass-saturate));
+  border: 1px solid var(--nj-glass-edge);
+  box-shadow: var(--nj-glass-shadow);
+  border-radius: var(--nj-r-panel);
+}
+.nj-glass--lg { border-radius: var(--nj-r-panel-lg); }
+.nj-glass--card { border-radius: var(--nj-r-card); }
+/* Bars that float over scrolling text need a denser fill to keep 4.5:1 for whatever passes beneath. */
+.nj-glass--strong { background: var(--nj-glass-fill-strong); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nj-glass { background: var(--nj-glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nj-glass, .nj-appicon, .nj-themeswitch { background: var(--nj-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nj-window::after, .nj-backdrop { display: none; }
+}
+
+/* ---------- Logo (master SVG only, ≥ 88px wide, top-left) + AppIcon in front of it ---------- */
+.nj-logo { display: inline-flex; align-items: center; gap: 10px; border-radius: var(--nj-r-focus); }
+.nj-logo > img { width: 112px; height: auto; }
+/* AppIcon: the app icon's pink N on frosted glass. Squircle radius from the icon (30.52 / 81.77). */
+.nj-appicon {
+  position: relative; display: grid; place-items: center; flex: none; overflow: hidden;
+  width: 40px; height: 40px;
+  border-radius: var(--nj-r-appicon);
+  background: var(--nj-appicon-fill);
+  border: 1px solid var(--nj-appicon-rim);
+  box-shadow: var(--nj-appicon-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+          backdrop-filter: blur(14px) saturate(160%);
+}
+.nj-appicon::before {   /* inner shine, top-left */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 46%);
+  opacity: var(--nj-appicon-shine);
+}
+.nj-appicon img { position: relative; width: 88%; height: 88%; }
+
+/* ---------- Sidebar + NavGroup + NavItem ---------- */
+.nj-sidebar {
+  margin: 14px 0 14px 14px;
+  padding: var(--nj-s-5) var(--nj-s-4) var(--nj-s-4);
+  display: flex; flex-direction: column; gap: var(--nj-s-1);
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.nj-sidebar__brand { padding: 0 var(--nj-s-3); }
+.nj-sidebar__meta {
+  margin: var(--nj-s-2) 0 var(--nj-s-4); padding: 0 var(--nj-s-3);
+  font-size: var(--nj-label-size); line-height: var(--nj-label-lh); color: var(--nj-ink-muted);
+}
+.nj-sidebar__foot {
+  margin-top: auto; padding: var(--nj-s-4) var(--nj-s-3) 0;
+  border-top: 1px solid var(--nj-divider);
+  font-size: var(--nj-label-size); color: var(--nj-ink-muted);
+}
+.nj-sidebar__foot strong { color: var(--nj-ink); }
+.nj-nav { display: flex; flex-direction: column; gap: 2px; margin-top: var(--nj-s-3); padding-bottom: var(--nj-s-4); }
+/* NavLabel: flat caps heading (used where every item stays visible, e.g. the library) */
+.nj-navlabel {
+  margin: var(--nj-s-4) 0 var(--nj-s-1); padding: 0 var(--nj-s-3);
+  font-size: var(--nj-label-size); line-height: var(--nj-label-lh);
+  font-weight: var(--nj-label-weight); letter-spacing: var(--nj-label-tracking); text-transform: uppercase;
+  color: var(--nj-ink);
+}
+/* NavGroup: one journey step, an accordion. Only the group you're in stays open. */
+.nj-navgroup { border-radius: var(--nj-r-item); }
+.nj-navgroup > summary {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 40px; padding: 6px var(--nj-s-2) 6px var(--nj-s-3);
+  border-radius: var(--nj-r-item);
+  font-weight: 600; line-height: 1.3; color: var(--nj-ink);
+  cursor: pointer; list-style: none;
+  transition: background var(--nj-dur) var(--nj-ease);
+}
+.nj-navgroup > summary::-webkit-details-marker { display: none; }
+.nj-navgroup > summary:hover { background: var(--nj-hover); }
+.nj-navgroup > summary .nj-chevron { margin-left: auto; }
+.nj-navgroup__step {
+  display: grid; place-items: center; flex: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--nj-control-edge);
+  font: var(--nj-label-weight) var(--nj-label-size)/1 var(--nj-font-text); color: var(--nj-ink-muted);
+}
+.nj-navgroup.is-current > summary .nj-navgroup__step { background: var(--nj-accent-fill); border-color: transparent; color: var(--nj-on-accent); }
+.nj-navgroup__items {
+  display: flex; flex-direction: column; gap: 2px;
+  margin: 2px 0 var(--nj-s-2) 22px; padding-left: var(--nj-s-2);
+  border-left: 1px solid var(--nj-divider);
+}
+.nj-navgroup__items .nj-navitem { position: relative; display: flex; align-items: center; gap: var(--nj-s-2); font-size: 15px; padding: 5px 12px; }
+/* The rail segment beside the current topic turns pink, so the open group shows where you are. */
+.nj-navgroup__items .nj-navitem[aria-current]::before {
+  content: ""; position: absolute; left: calc(-1 * var(--nj-s-2) - 2px); top: 6px; bottom: 6px;
+  width: 3px; border-radius: 2px; background: var(--nj-pink);
+}
+.nj-navitem.nj-navitem--home { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--nj-ink); }
+/* 20px glyph in a 24px slot, so "Home" lines up with the step labels below. */
+.nj-navitem--home .nj-icon { width: 20px; height: 20px; margin: 0 2px; }
+.nj-navitem {
+  display: block; padding: 6px var(--nj-s-3);
+  border-radius: var(--nj-r-item);
+  font-size: var(--nj-body-size); line-height: 1.4;
+  color: var(--nj-ink-muted); text-decoration: none;
+  transition: background var(--nj-dur) var(--nj-ease), color var(--nj-dur) var(--nj-ease);
+}
+.nj-navitem:hover { background: var(--nj-hover); color: var(--nj-ink); }
+/* Active: any aria-current value (the router sets "page", scrollspy pages set "true"). */
+.nj-navitem[aria-current], .nj-navitem.is-active {
+  background: var(--nj-accent-fill); color: var(--nj-on-accent);
+  font-weight: 700; box-shadow: var(--nj-accent-shadow);
+}
+.nj-navitem[hidden], .nj-navgroup[hidden], .nj-navlabel[hidden] { display: none; }
+.nj-nav__empty { padding: var(--nj-s-2) var(--nj-s-3); color: var(--nj-ink-muted); }
+
+/* ---------- SearchField ---------- */
+.nj-search { position: relative; border-radius: var(--nj-r-item); }   /* + .nj-glow-hover: hover/focus edge, glow, scale */
+.nj-search__icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--nj-ink-muted); pointer-events: none; }
+.nj-search__input {
+  width: 100%; height: 44px;
+  padding: 0 40px 0 42px;
+  border-radius: var(--nj-r-item);
+  border: 1px solid var(--nj-control-edge);
+  background: var(--nj-field);
+  color: var(--nj-ink);
+  font: inherit; font-size: var(--nj-body-size);
+  -webkit-appearance: none; appearance: none;
+}
+.nj-search__input::placeholder { color: var(--nj-ink-muted); opacity: 1; }
+.nj-search__input:focus-visible { outline: none; }   /* the GlowHover edge on .nj-search is the focus ring */
+.nj-search__input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.nj-search__kbd {
+  position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  min-width: 22px; height: 22px; display: grid; place-items: center;
+  border: 1px solid var(--nj-control-edge); border-radius: var(--nj-r-chip);
+  font: 700 var(--nj-label-size)/1 var(--nj-font-text); color: var(--nj-ink-muted);
+}
+.nj-search__input:focus ~ .nj-search__kbd, .nj-search__input:not(:placeholder-shown) ~ .nj-search__kbd { display: none; }
+
+/* ---------- ThemeToggle: liquid-glass sun/moon switch (adapted from MUSE glasstoggle.md) ----------
+   88×38 pill track, 3px padding, 46×32 knob, 36px travel. --p (0 light … 1 dark) drives the knob;
+   js/ui.js sets it while dragging and data-pos mirrors which half the knob is in. */
+.nj-themeswitch {
+  --p: 0;
+  position: relative; display: inline-flex; align-items: center; flex: none;
+  width: 88px; height: 38px; padding: 3px; margin: 0;
+  border: 0; border-radius: 999px;
+  background: var(--nj-switch-track); box-shadow: var(--nj-switch-ring);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+          backdrop-filter: blur(16px) saturate(140%);
+  color: var(--nj-ink); cursor: pointer; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background 0.3s cubic-bezier(.25, 1, .5, 1), box-shadow 0.3s ease;
+}
+.nj-themeswitch[aria-checked="true"] { --p: 1; }
+.nj-themeswitch:focus-visible { border-radius: 999px; outline-offset: 3px; }
+.nj-themeswitch svg { width: 14px; height: 14px; }
+.nj-themeswitch__rail {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; pointer-events: none; color: var(--nj-ink-muted);
+}
+.nj-themeswitch__rail svg { transition: opacity 0.3s, transform 0.3s; }
+.nj-themeswitch__rail .is-sun { opacity: 0; transform: scale(.75); }
+.nj-themeswitch__rail .is-moon { opacity: .7; transform: scale(.9); }
+.nj-themeswitch[data-pos="dark"] .nj-themeswitch__rail .is-sun { opacity: .7; transform: scale(.9); }
+.nj-themeswitch[data-pos="dark"] .nj-themeswitch__rail .is-moon { opacity: 0; transform: scale(.75); }
+.nj-themeswitch__knob {
+  position: relative; display: grid; place-items: center;
+  width: 46px; height: 32px; border-radius: 999px; pointer-events: none;
+  background: var(--nj-switch-knob); box-shadow: var(--nj-switch-knob-shadow);
+  transform: translateX(calc(var(--p) * 36px));
+  transition: transform 0.34s cubic-bezier(.32, 1.35, .55, 1), background-color 0.22s ease, box-shadow 0.22s ease;
+}
+.nj-themeswitch[data-dragging] .nj-themeswitch__knob {
+  transition: transform 0.12s cubic-bezier(.2, .9, .3, 1), background-color 0.14s ease, box-shadow 0.14s ease;
+}
+/* Pressed: the knob squashes into a clear lens that bends the track behind it. */
+.nj-themeswitch[data-pressed] .nj-themeswitch__knob {
+  transform: translateX(calc(var(--p) * 36px)) scale(1.24, 1.3);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: url(#nj-liquid-lens) contrast(1.06);
+          backdrop-filter: url(#nj-liquid-lens) contrast(1.06);
+  box-shadow: 0 0 0 1px var(--nj-switch-lens-edge),
+              inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95), inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.65),
+              inset 2px 0 2px rgba(255, 255, 255, 0.45), inset -2px 0 2px rgba(255, 255, 255, 0.45);
+}
+.nj-themeswitch__glyph { position: relative; width: 16px; height: 16px; display: grid; place-items: center; }
+.nj-themeswitch__glyph svg { position: absolute; transition: opacity 0.3s, transform 0.3s; }
+.nj-themeswitch__glyph .is-sun { width: 16px; height: 16px; color: var(--nj-orange); transform: rotate(calc(var(--p) * 90deg)) scale(1); }
+.nj-themeswitch__glyph .is-moon { color: var(--nj-ink); opacity: 0; transform: rotate(calc((var(--p) - 1) * 90deg)) scale(.5); }
+.nj-themeswitch[data-pos="dark"] .nj-themeswitch__glyph .is-sun { opacity: 0; transform: rotate(calc(var(--p) * 90deg)) scale(.5); }
+.nj-themeswitch[data-pos="dark"] .nj-themeswitch__glyph .is-moon { opacity: 1; transform: rotate(calc((var(--p) - 1) * 90deg)) scale(1); }
+
+/* ---------- PageBar (not sticky): spans the whole main column, toggle in the top-right corner;
+              on mobile it also holds the menu button and the logo ---------- */
+.nj-pagebar {
+  display: flex; align-items: center; justify-content: flex-end; gap: var(--nj-s-3);
+  margin-bottom: 30px;
+}
+.nj-pagebar .nj-pagebar__menu, .nj-pagebar .nj-pagebar__logo { display: none; }
+.nj-pagebar__spacer { flex: 1; }
+
+/* ---------- Button (copy, menu) ---------- */
+.nj-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; padding: 0 10px;
+  border: 1px solid var(--nj-control-edge); border-radius: var(--nj-r-item);
+  background: transparent; color: inherit;
+  font: 600 var(--nj-label-size)/1 var(--nj-font-text); letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background var(--nj-dur) var(--nj-ease);
+}
+.nj-button:hover { background: var(--nj-hover); }
+.nj-button--icon { width: 40px; height: 40px; padding: 0; }
+.nj-button--icon .nj-icon { width: 20px; height: 20px; }
+.nj-button[data-copied] { color: var(--nj-ink); }
+
+/* ---------- GlowHover (adapted from MUSE glassbutton.md) ----------
+   On hover/focus: a 1px pink shimmer runs round the edge (conic gradient masked to the border),
+   the surface grows 2% and picks up a soft pink glow. Static pink edge under reduced motion. */
+@property --nj-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.nj-glow-hover { position: relative; isolation: isolate; }
+.nj-glow-hover::before {
+  content: ""; position: absolute; inset: -1px; z-index: 1; pointer-events: none;
+  padding: 1px; border-radius: inherit;
+  background: conic-gradient(from var(--nj-angle),
+              transparent 0deg, rgba(235, 20, 110, 0.95) 60deg, rgba(255, 255, 255, 0.9) 90deg, transparent 90deg 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+}
+.nj-glow-hover:hover, .nj-glow-hover:focus-visible, .nj-glow-hover:focus-within {
+  box-shadow: var(--nj-glass-shadow), 0 0 32px 6px rgba(235, 20, 110, 0.28);
+}
+.nj-glow-hover:hover::before, .nj-glow-hover:focus-visible::before, .nj-glow-hover:focus-within::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .nj-glow-hover { transition: transform 300ms var(--nj-ease), box-shadow 300ms var(--nj-ease); }
+  .nj-glow-hover::before { transition: opacity 300ms var(--nj-ease); }
+  .nj-glow-hover:hover, .nj-glow-hover:focus-visible, .nj-glow-hover:focus-within { transform: scale(1.02); }
+  .nj-glow-hover:hover::before, .nj-glow-hover:focus-visible::before, .nj-glow-hover:focus-within::before { animation: nj-shimmer 4s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nj-glow-hover::before { background: var(--nj-pink); }
+}
+@keyframes nj-shimmer { to { --nj-angle: 360deg; } }
+
+/* ---------- Hero ---------- */
+.nj-hero { margin-bottom: var(--nj-s-7); }
+.nj-hero__title {
+  margin: 0;
+  font-family: var(--nj-font-display); font-size: var(--nj-headline-size);
+  line-height: var(--nj-headline-lh); font-weight: var(--nj-headline-weight);
+  letter-spacing: -0.01em;
+}
+.nj-hero__rule { width: 72px; height: 6px; margin: var(--nj-s-3) 0 var(--nj-s-4); border-radius: 3px; background: var(--nj-pink); }
+.nj-hero__lead {
+  margin: 0 0 var(--nj-s-5);
+  font-size: var(--nj-lead-size); line-height: var(--nj-lead-lh); font-weight: var(--nj-lead-weight);
+  color: var(--nj-ink-muted);
+}
+.nj-hero__lead strong { color: var(--nj-ink); font-weight: 700; }
+.nj-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: var(--nj-s-5); }
+.nj-block-label {
+  margin: var(--nj-s-6) 0 var(--nj-s-3);
+  font-size: var(--nj-label-size); line-height: var(--nj-label-lh);
+  font-weight: var(--nj-label-weight); letter-spacing: var(--nj-label-tracking); text-transform: uppercase;
+  color: var(--nj-ink-muted);
+}
+
+/* ---------- JourneyStep (home: the four steps, in order) ---------- */
+.nj-journey { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.nj-journey__step { display: flex; }
+.nj-journey__link {
+  position: relative; flex: 1; display: flex; flex-direction: column; gap: var(--nj-s-2);
+  padding: var(--nj-s-4); color: var(--nj-ink); text-decoration: none;
+  transition: transform var(--nj-dur) var(--nj-ease);
+}
+a.nj-journey__link:hover { text-decoration: none; }
+.nj-journey__num {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--nj-accent-fill); color: var(--nj-on-accent);
+  font: var(--nj-label-weight) 14px/1 var(--nj-font-text);
+}
+.nj-journey__title { font-weight: 700; line-height: 1.3; }
+.nj-journey__meta { color: var(--nj-ink-muted); font-size: 14px; line-height: 1.45; }
+.nj-journey__arrow { position: absolute; top: var(--nj-s-4); right: var(--nj-s-4); color: var(--nj-link); transition: transform var(--nj-dur) var(--nj-ease); }
+a.nj-journey__link:hover .nj-journey__arrow { transform: translateX(3px); }
+
+/* ---------- Latest update row (home) ---------- */
+.nj-latest {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; align-items: center; gap: var(--nj-s-4);
+  padding: var(--nj-s-3) 18px; color: var(--nj-ink); text-decoration: none;
+}
+.nj-latest time { font-size: var(--nj-label-size); font-weight: var(--nj-label-weight); letter-spacing: var(--nj-label-tracking); text-transform: uppercase; color: var(--nj-link); }
+.nj-latest__title { font-weight: 600; }
+.nj-latest__more { display: inline-flex; align-items: center; gap: 6px; color: var(--nj-link); font-size: 14px; font-weight: 600; white-space: nowrap; }
+a.nj-latest:hover .nj-latest__more { text-decoration: underline; }
+
+/* ---------- SectionHeading ---------- */
+.nj-section { padding-top: var(--nj-s-7); }
+.nj-hero + .nj-section { padding-top: 0; }
+.nj-section + .nj-section { border-top: 1px solid var(--nj-divider); margin-top: var(--nj-s-7); }
+.nj-eyebrow {
+  display: block; margin-bottom: var(--nj-s-2);
+  font-size: var(--nj-label-size); line-height: var(--nj-label-lh);
+  font-weight: var(--nj-label-weight); letter-spacing: var(--nj-label-tracking); text-transform: uppercase;
+  color: var(--nj-link);
+}
+.nj-section-heading { margin-bottom: var(--nj-s-5); }
+.nj-section-heading h2:focus { outline: none; }
+.nj-section-heading h2 {
+  margin: 0;
+  font-size: var(--nj-subhead-size); line-height: var(--nj-subhead-lh); font-weight: var(--nj-subhead-weight);
+}
+.nj-section-heading h2 > .nj-tag, .nj-section-heading h2 > .nj-badge { margin-left: var(--nj-s-2); position: relative; top: -2px; }
+.nj-section-heading h2 { position: relative; }
+.nj-anchor {
+  position: absolute; left: -1.1em; top: 0; width: 1em; text-align: center;
+  opacity: 0; color: var(--nj-ink-muted); text-decoration: none; font-weight: 400;
+  transition: opacity var(--nj-dur) var(--nj-ease);
+}
+.nj-section-heading:hover .nj-anchor, .nj-anchor:focus-visible { opacity: 1; }
+
+/* ---------- MethodTag (which delivery path a topic applies to) ---------- */
+.nj-tag {
+  display: inline-block; padding: 2px 8px; border-radius: var(--nj-r-chip);
+  border: 1px solid var(--nj-control-edge);
+  font: var(--nj-label-weight) var(--nj-label-size)/1.4 var(--nj-font-text);
+  letter-spacing: var(--nj-label-tracking); text-transform: uppercase;
+  color: var(--nj-ink-muted); white-space: nowrap; vertical-align: middle;
+}
+.nj-tag--accent { background: var(--nj-accent-fill); border-color: transparent; color: var(--nj-on-accent); }
+.nj-navitem .nj-tag { flex: none; margin-left: auto; padding: 1px 5px; font-size: 10px; letter-spacing: 0.08em; }
+.nj-navitem[aria-current] .nj-tag, .nj-navitem.is-active .nj-tag { color: var(--nj-on-accent); border-color: rgba(255, 255, 255, 0.6); }
+
+/* ---------- PrereqChips ("Before you start": what this topic depends on) ---------- */
+.nj-prereqs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nj-s-2); margin-top: var(--nj-s-4); }
+.nj-prereqs__label {
+  margin-right: var(--nj-s-1);
+  font-size: var(--nj-label-size); font-weight: var(--nj-label-weight);
+  letter-spacing: var(--nj-label-tracking); text-transform: uppercase; color: var(--nj-ink-muted);
+}
+.nj-prereq {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 0 var(--nj-s-3);
+  border-radius: 999px; border: 1px solid var(--nj-control-edge);
+  font-size: 14px; font-weight: 600; color: var(--nj-ink); text-decoration: none;
+  transition: background var(--nj-dur) var(--nj-ease);
+}
+.nj-prereq:hover { background: var(--nj-hover); text-decoration: none; }
+.nj-prereq__n { font-size: var(--nj-label-size); font-weight: 700; color: var(--nj-link); }
+
+/* ---------- Pager (Previous / Next along the journey) ---------- */
+.nj-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: var(--nj-s-7); }
+.nj-pager__link {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 14px var(--nj-s-4); color: var(--nj-ink); text-decoration: none;
+  transition: transform var(--nj-dur) var(--nj-ease);
+}
+.nj-pager__link:hover { text-decoration: none; }
+.nj-pager__link--next { grid-column: 2; text-align: right; align-items: flex-end; }
+.nj-pager__dir {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: var(--nj-label-size); font-weight: var(--nj-label-weight);
+  letter-spacing: var(--nj-label-tracking); text-transform: uppercase; color: var(--nj-link);
+}
+.nj-pager__link--prev .nj-icon { transform: scaleX(-1); }
+.nj-pager__title { font-weight: 700; }
+
+/* ---------- Router: one topic per view (only once JS runs; without it the guide is one scroll) ---------- */
+.js .nj-page:not(.is-current) { display: none; }
+.js .nj-page { padding-top: 0; margin-top: 0; border-top: 0; }
+
+/* ---------- Card (route card) ---------- */
+.nj-card {
+  position: relative; display: flex; flex-direction: column; gap: 2px;
+  padding: 14px var(--nj-s-4) var(--nj-s-4);
+  color: var(--nj-ink); text-decoration: none;
+  transition: transform var(--nj-dur) var(--nj-ease), box-shadow var(--nj-dur) var(--nj-ease);
+}
+.nj-card__title { font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: var(--nj-s-2); }
+.nj-card__meta { color: var(--nj-ink-muted); }
+.nj-card__arrow { color: var(--nj-link); transition: transform var(--nj-dur) var(--nj-ease); }
+a.nj-card:hover { text-decoration: none; }
+a.nj-card:hover .nj-card__arrow { transform: translateX(3px); }
+
+/* ---------- Callout ---------- */
+.nj-callout {
+  position: relative;
+  margin: var(--nj-s-5) 0;
+  padding: 16px 20px 16px 30px;
+  border-radius: var(--nj-r-card);
+  background: var(--nj-chip-bg);
+  overflow: hidden;
+}
+.nj-callout::before { content: ""; position: absolute; left: 12px; top: 14px; bottom: 14px; width: 4px; border-radius: 2px; background: var(--nj-pink); }
+.nj-callout--warn::before { background: var(--nj-orange); }
+.nj-callout__label {
+  display: block; margin-bottom: 2px;
+  font-size: var(--nj-label-size); font-weight: var(--nj-label-weight);
+  letter-spacing: var(--nj-label-tracking); text-transform: uppercase; color: var(--nj-ink-muted);
+}
+.nj-callout > :first-child { margin-top: 0; }
+.nj-callout > :last-child { margin-bottom: 0; }
+
+/* ---------- CodeChip (inline code; copyable variant) ---------- */
+.nj-prose code, .nj-code {
+  font-family: var(--nj-font-mono); font-size: var(--nj-code-inline-size);
+  padding: 1px 6px; border-radius: 6px;
+  background: var(--nj-chip-bg); color: var(--nj-ink);
+  overflow-wrap: anywhere;
+}
+.nj-codechip {
+  display: inline-flex; align-items: center; gap: 2px; max-width: 100%;
+  padding: 2px 2px 2px 12px; border-radius: 16px;   /* a pill on one line, a soft box when the URL wraps */
+  background: var(--nj-chip-bg); vertical-align: middle;
+}
+.nj-codechip code { background: none; padding: 0; min-width: 0; }
+.nj-codechip .nj-button { min-height: 28px; border-color: transparent; padding: 0 10px; }
+
+/* ---------- CodeBlock ---------- */
+.nj-codeblock {
+  margin: var(--nj-s-4) 0 var(--nj-s-5);
+  border-radius: var(--nj-r-code);
+  background: var(--nj-code-bg);
+  border: 1px solid var(--nj-code-edge);
+  box-shadow: 0 10px 30px rgba(20, 5, 15, 0.12);
+  color: var(--nj-code-ink);
+  overflow: hidden;
+}
+.nj-codeblock__bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 7px 7px 18px;
+  border-bottom: 1px solid var(--nj-code-edge);
+}
+.nj-codeblock__lang {
+  font-size: var(--nj-label-size); font-weight: var(--nj-label-weight);
+  letter-spacing: var(--nj-label-tracking); text-transform: uppercase; color: var(--nj-code-muted);
+}
+.nj-codeblock .nj-button { color: var(--nj-code-ink); border-color: rgba(255, 255, 255, 0.28); }
+.nj-codeblock .nj-button:hover { background: rgba(255, 255, 255, 0.08); }
+.nj-codeblock pre {
+  margin: 0; padding: var(--nj-s-4) 18px;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;   /* the code surface is dark in both themes */
+  overflow-x: auto; tab-size: 2;
+  font: var(--nj-code-size)/1.65 var(--nj-font-mono);
+}
+.nj-codeblock pre:focus-visible { outline-offset: -2px; }
+.nj-codeblock code { font: inherit; background: none; padding: 0; color: inherit; overflow-wrap: normal; }
+.nj-codeblock .tok-c { color: var(--nj-code-muted); }
+.nj-codeblock .tok-s { color: var(--nj-code-accent); }
+
+/* ---------- DataTable ---------- */
+.nj-table-wrap { margin: var(--nj-s-4) 0 var(--nj-s-5); overflow-x: auto; }
+.nj-table { width: 100%; border-collapse: collapse; }
+.nj-table th {
+  text-align: left; vertical-align: bottom;
+  padding: var(--nj-s-3) var(--nj-s-4);
+  font-size: var(--nj-label-size); font-weight: var(--nj-label-weight);
+  letter-spacing: var(--nj-label-tracking); text-transform: uppercase; color: var(--nj-ink-muted);
+  border-bottom: 1px solid var(--nj-divider);
+}
+.nj-table th code { text-transform: none; letter-spacing: 0; }
+.nj-table td { padding: var(--nj-s-3) var(--nj-s-4); vertical-align: top; border-top: 1px solid var(--nj-divider); }
+.nj-table tr:first-child td { border-top: 0; }
+.nj-table td:first-child { font-weight: 600; min-width: 150px; }
+.nj-table td:first-child code { font-weight: 400; }
+.nj-table td code { overflow-wrap: normal; }
+.nj-table--compact td:last-child { min-width: 220px; }
+
+/* ---------- StatusPill + Badge ---------- */
+.nj-pill {
+  display: inline-block; padding: 1px 8px;
+  border: 1px solid var(--nj-control-edge); border-radius: 999px;
+  font: var(--nj-code-inline-size)/1.5 var(--nj-font-mono); color: var(--nj-ink);
+  white-space: nowrap;
+}
+.nj-badge {
+  display: inline-block; padding: 2px 8px; border-radius: var(--nj-r-chip);
+  font: var(--nj-label-weight) var(--nj-label-size)/1.4 var(--nj-font-text);
+  letter-spacing: var(--nj-label-tracking); text-transform: uppercase;
+  color: var(--nj-black); white-space: nowrap; vertical-align: middle;
+}
+.nj-badge--success { background: var(--nj-green); }
+.nj-badge--attention { background: var(--nj-orange); }
+
+/* ---------- ChangelogEntry ---------- */
+.nj-changelog { overflow: hidden; margin: var(--nj-s-4) 0; }
+.nj-cl + .nj-cl { border-top: 1px solid var(--nj-divider); }
+.nj-cl summary {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr) 20px; align-items: center; gap: var(--nj-s-4);
+  min-height: 52px; padding: var(--nj-s-3) 18px;
+  font-weight: 600; cursor: pointer; list-style: none;
+  transition: background var(--nj-dur) var(--nj-ease);
+}
+.nj-cl summary::-webkit-details-marker { display: none; }
+.nj-cl summary:hover { background: var(--nj-hover); }
+.nj-cl summary:focus-visible { outline-offset: -2px; }
+.nj-cl time {
+  font-size: var(--nj-label-size); font-weight: var(--nj-label-weight);
+  letter-spacing: var(--nj-label-tracking); text-transform: uppercase; color: var(--nj-link);
+}
+.nj-chevron { transition: transform var(--nj-reveal-dur) var(--nj-reveal-ease); color: var(--nj-ink-muted); }
+details[open]:not(.is-collapsed) > summary .nj-chevron { transform: rotate(180deg); }
+.nj-cl { transition: box-shadow var(--nj-reveal-dur) var(--nj-reveal-ease); }
+.nj-cl[open]:not(.is-collapsed) { box-shadow: inset 4px 0 0 var(--nj-pink); }
+.nj-cl__body { padding: 0 18px var(--nj-s-4) calc(18px + 132px + var(--nj-s-4)); }
+.nj-cl__body ul { margin: 0; }
+
+/* ---------- Disclosure (sample files) ---------- */
+.nj-disclosure { margin: var(--nj-s-2) 0; }
+.nj-disclosure > summary {
+  display: flex; align-items: center; gap: var(--nj-s-3);
+  padding: 14px 18px;
+  cursor: pointer; list-style: none; border-radius: inherit;
+}
+.nj-disclosure > summary::-webkit-details-marker { display: none; }
+.nj-disclosure > summary:hover { background: var(--nj-hover); }
+.nj-disclosure > summary:focus-visible { outline-offset: -2px; }
+.nj-disclosure__title { flex: 1; min-width: 0; color: var(--nj-ink-muted); }
+.nj-disclosure__title code { color: var(--nj-ink); font-weight: 400; }
+.nj-disclosure__body { padding: 0 8px 8px; }   /* 20 card − 8 gap ≈ the code block's 12–18 radius */
+.nj-disclosure__body .nj-codeblock { margin: 0; }
+.nj-disclosure__body pre { max-height: 520px; }
+
+/* ---------- Reveal (adapted from MUSE Activitydropdown.md) ----------
+   The body of every dropdown (<details>): NavGroup, ChangelogEntry, Disclosure.
+   Markup: <details> <summary/> <div class="nj-reveal"><div class="nj-reveal__inner"><div data-nj-stagger>…
+   Opening: the body grows (grid rows 0fr → 1fr) and fades in, then its rows rise 16px and fade in, 75ms apart.
+   Closing reverses it with no stagger. js/ui.js plays it with the Web Animations API (the timing comes from
+   --nj-reveal-dur / -ease / -step) and sets .is-collapsed (closing) and .is-revealing (moving).
+   Without JS it is a plain <details>; under reduced motion it snaps. */
+.nj-reveal { display: grid; grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr); }   /* minmax: long code lines scroll inside, never widen the card */
+.nj-reveal__inner { min-height: 0; min-width: 0; }
+/* clip only while moving, so focus rings and the active pill's shadow aren't cut off once open */
+details.is-revealing > .nj-reveal > .nj-reveal__inner { overflow: hidden; }
+
+/* ---------- FileLink (download chips) ---------- */
+.nj-filelinks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nj-s-2); margin: var(--nj-s-3) 0; }
+.nj-filelink {
+  display: inline-flex; align-items: center; gap: var(--nj-s-2);
+  min-height: 36px; padding: 0 14px;
+  border-radius: var(--nj-r-item);
+  font: var(--nj-code-size)/1 var(--nj-font-mono); color: var(--nj-link); text-decoration: none;
+}
+.nj-filelink:hover { background: var(--nj-hover); text-decoration: underline; }
+.nj-filelinks__note { color: var(--nj-ink-muted); }
+
+/* ---------- Prose (body copy inside sections) ---------- */
+.nj-prose p { margin: 0 0 var(--nj-s-4); }
+.nj-prose ul { margin: 0 0 var(--nj-s-4); padding-left: 20px; }
+.nj-prose li { margin-bottom: var(--nj-s-2); }
+.nj-prose li::marker { color: var(--nj-pink); }
+.nj-prose h3 { margin: var(--nj-s-6) 0 var(--nj-s-2); font-size: var(--nj-body-size); line-height: var(--nj-body-lh); font-weight: 700; }
+.nj-prose strong { font-weight: 700; }
+.nj-prose .nj-muted { color: var(--nj-ink-muted); }
+.nj-foot { margin-top: var(--nj-s-7); padding-top: var(--nj-s-4); border-top: 1px solid var(--nj-divider); color: var(--nj-ink-muted); }
+
+/* ---------- Responsive: below 960px the window goes full-bleed, sidebar becomes a drawer ---------- */
+@media (max-width: 959px) {
+  :root { --nj-glass-blur: 16px; }   /* a quarter of the blur work per frame on phones; over the faint photo it looks the same */
+  .nj-frame { padding: 0; }
+  .nj-window {
+    display: block; height: auto; min-height: 100dvh;
+    border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+    background: var(--nj-bg-window);
+  }
+  .nj-window::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    background: var(--nj-glow), var(--nj-bg-window); pointer-events: none;
+  }
+  .nj-window::after, .nj-backdrop { position: fixed; }
+  .nj-main { overflow: visible; padding: var(--nj-s-3) var(--nj-s-2) var(--nj-s-7); }
+  html { scroll-padding-top: var(--nj-s-4); }
+  .nj-content { padding: 0 var(--nj-s-3); }
+  .nj-pagebar .nj-pagebar__menu, .nj-pagebar .nj-pagebar__logo { display: inline-flex; }
+  .nj-pagebar__logo > img { width: 88px; }
+  .nj-pagebar__logo .nj-appicon { width: 34px; height: 34px; }
+  .nj-pagebar { margin-bottom: var(--nj-s-5); }
+  .nj-journey { grid-template-columns: 1fr 1fr; }
+  .nj-latest { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--nj-s-3); }
+  .nj-latest time { grid-column: 1 / -1; }
+  .nj-sidebar {
+    position: fixed; z-index: 40; top: 0; bottom: 0; left: 0;
+    width: min(320px, 86vw); margin: 0; border-radius: 0 var(--nj-r-panel) var(--nj-r-panel) 0;
+    background: var(--nj-glass-solid);
+    transform: translateX(-105%); visibility: hidden;
+    -webkit-backdrop-filter: none; backdrop-filter: none;   /* the fill is solid here: skip the blur, so dropdowns in the drawer animate smoothly on phones */
+    transition: transform var(--nj-dur) var(--nj-ease), visibility 0s linear var(--nj-dur);
+  }
+  .nj-sidebar.is-open { transform: none; visibility: visible; transition: transform var(--nj-dur) var(--nj-ease); }
+  .nj-scrim { position: fixed; inset: 0; z-index: 30; background: var(--nj-scrim); }
+  .nj-scrim[hidden] { display: none; }
+  .nj-cards { grid-template-columns: 1fr; }
+  .nj-cl summary { grid-template-columns: minmax(0, 1fr) 20px; gap: 2px var(--nj-s-3); }
+  .nj-cl summary time { grid-column: 1 / -1; }
+  .nj-cl summary .nj-chevron { grid-row: 2; grid-column: 2; }
+  .nj-cl__body { padding-left: 18px; }
+  .nj-anchor { display: none; }
+}
+@media (min-width: 960px) {
+  .nj-scrim { display: none; }
+}
+@media (max-width: 480px) {
+  :root { --nj-headline-size: 32px; }
+  .nj-journey { grid-template-columns: 1fr; }
+  .nj-pager { grid-template-columns: 1fr; }
+  .nj-pager__link--next { grid-column: 1; }
+}
+
+@media print { .nj-backdrop, .nj-window::after { display: none; } }
